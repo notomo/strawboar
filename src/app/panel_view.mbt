@@ -1,5 +1,4 @@
 ///|
-/// Width of the editor panel.
 let panel_width = "24rem"
 
 ///|

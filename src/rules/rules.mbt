@@ -81,18 +81,32 @@ pub fn dependency_violations(
 }
 
 ///|
-/// Whether `text` has Japanese characters: CJK symbols, kana, kanji or full-width forms.
+/// Code points of Japanese characters: CJK symbols, kana, kanji and full-width
+/// forms.
+pub let japanese_ranges : Array[(Int32, Int32)] = [
+  (0x3000, 0x30FF),
+  (0x3400, 0x9FFF),
+  (0xFF00, 0xFFEF),
+]
+
+///|
 pub fn has_japanese(text : String) -> Bool {
   text
   .iter()
   .any(c => {
-    match c {
-      '\u{3000}'..<='\u{30FF}'
-      | '\u{3400}'..<='\u{9FFF}'
-      | '\u{FF00}'..<='\u{FFEF}' => true
-      _ => false
-    }
+    japanese_ranges
+    .iter()
+    .any(range => range.0 <= c.to_int() && c.to_int() <= range.1)
   })
+}
+
+///|
+/// `japanese_ranges` as written in the commit-msg hook.
+pub fn japanese_ranges_js() -> String {
+  let ranges = japanese_ranges.map(range => {
+    "[0x\{range.0.to_string(radix=16)}, 0x\{range.1.to_string(radix=16)}]"
+  })
+  "[\{ranges.join(", ")}]"
 }
 
 ///|

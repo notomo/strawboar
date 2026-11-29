@@ -194,7 +194,6 @@ fn repeat_tabs(
             id="chore-repeat-\{value(kind)}-panel",
             labelledby="chore-repeat-\{value(kind)}",
             selected=selected == kind,
-            // Only the fields of the selected kind are rendered.
             if selected == kind {
               div(
                 style=["display:flex;flex-direction:column;gap:1.25rem"],

@@ -33,6 +33,7 @@ test "interval_text" {
     interval_text(Monthly({ months: 3, day: 1, lead_days: 7, })),
     content="3mo 1st",
   )
+  inspect(interval_text(Once(lead_days=7)), content="once")
 }
 
 ///|

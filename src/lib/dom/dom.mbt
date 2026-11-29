@@ -7,7 +7,6 @@
 pub type Node
 
 ///|
-/// A DOM event.
 #external
 pub type Event
 
@@ -180,7 +179,6 @@ pub extern "js" fn Node::hide_popover(self : Node) -> Unit =
   #| (node) => node.hidePopover()
 
 ///|
-/// Opens a `<dialog>`, as a modal one or not.
 pub extern "js" fn Node::show_dialog(self : Node, modal : Bool) -> Unit =
   #| (node, modal) => modal ? node.showModal() : node.show()
 

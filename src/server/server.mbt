@@ -1,5 +1,5 @@
 ///|
-/// Worker `fetch` handler, called from `worker/index.js`.
+/// Worker `fetch` handler, called from `worker.js`.
 pub fn fetch(
   request : @web.Request,
   env : @cloudflare.Env,
@@ -63,7 +63,6 @@ async fn authenticate(
 
 ///|
 /// Whether `email` is one of `allowed`, comma separated emails, ignoring case.
-/// Nobody is allowed when `allowed` is empty, e.g. the secret is not set.
 fn is_allowed_email(email : String, allowed : String) -> Bool {
   let email = email.trim().to_lower()
   email != "" &&

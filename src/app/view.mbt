@@ -108,7 +108,6 @@ fn header_view(model : Model, store : Store) -> Html {
       "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem",
     ],
     [
-      // The buttons wrap below the date on a narrow screen.
       h1(
         id="today",
         style=["margin:0;font-size:1.5rem;font-weight:600;white-space:nowrap"],
@@ -240,7 +239,6 @@ fn label_filter_view(
       let pressed = label_filter == Some(label.id)
       // Shown like the badges on the rows, with the ring of the label being
       // edited in the labels panel on the active one.
-      // Clicking the active label clears the filter.
       @ui.button(
         size=Sm,
         variant=Outline,
@@ -297,7 +295,6 @@ fn menu_view(store : Store) -> Html {
 }
 
 ///|
-/// The menu next to the save button of the chore panel.
 fn chore_menu_view(store : Store) -> Html {
   @ui.menu(
     id="chore-menu",

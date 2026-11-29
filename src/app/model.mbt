@@ -38,7 +38,6 @@ struct Editor {
 }
 
 ///|
-/// Form state of the import/export panel.
 #derive(Eq)
 struct Transfer {
   /// Chore definitions as JSON, prefilled with the current ones.
@@ -57,7 +56,6 @@ struct LabelForm {
 }
 
 ///|
-/// Content of the side panel.
 #derive(Eq)
 enum Panel {
   ChoreEditor(Editor)
@@ -66,7 +64,6 @@ enum Panel {
 }
 
 ///|
-/// A tab of the dashboard.
 #derive(Eq)
 enum Tab {
   Soon
@@ -110,7 +107,6 @@ struct Model {
   panel_open : Bool
   /// Only chores with this label are shown when set.
   label_filter : Int32?
-  /// The selected tab of the dashboard. Soon by default.
   tab : Tab
   undo : Undo?
   /// Chores whose completion is being sent, so that it is not sent twice.

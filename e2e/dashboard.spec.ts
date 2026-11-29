@@ -49,7 +49,6 @@ test("adds a chore that is due today", async ({ page }, testInfo) => {
   await expect(strawboar.getSoonRow(title)).toContainText("weekly");
   await expect(strawboar.getSoonRow(title)).toContainText("never");
 
-  // Soon is selected by default.
   await expect(strawboar.getSoonTab()).toHaveAttribute("aria-selected", "true");
   await expect(strawboar.getSoonTab()).toHaveText("Soon 1");
 });

@@ -2,7 +2,6 @@
 // render.mbt turns into the DOM and updates by their differences.
 
 ///|
-/// An element to render.
 struct Element {
   tag : String
   /// Identifies the element among its siblings, so that the same element is
@@ -24,7 +23,6 @@ pub enum Html {
 }
 
 ///|
-/// Renders nothing.
 pub let nothing : Html = Fragment([])
 
 ///|

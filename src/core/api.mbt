@@ -16,7 +16,7 @@ pub const RECENT_DAYS : Int32 = 7
 ///|
 /// Completions are kept for this many days, today included, and deleted
 /// afterwards by a daily cron. They are only read for `recent` and to undo one
-/// of them (the schedule is in `Chore`), so this must cover `RECENT_DAYS`.
+/// of them (the schedule is in `Chore`).
 /// Those of chores due once are kept, as they are the record of the chore.
 pub const COMPLETION_RETENTION_DAYS : Int32 = 90
 

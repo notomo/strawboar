@@ -170,7 +170,6 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await page.locator("#soon li, #later li", { hasText: title }).getByText(title).click();
     },
 
-    // Soon is selected by default.
     openSoon: async () => {
       await strawboarPage.getSoonTab().click();
       await expect(strawboarPage.getSoonTab()).toHaveAttribute("aria-selected", "true");
@@ -240,7 +239,6 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await strawboarPage.getConfirmButton("Archive").click();
     },
 
-    // Asks to archive the chore in the panel and cancels it.
     cancelArchive: async () => {
       await strawboarPage.openChoreMenuItem("Archive");
       await expect(confirmDialog).toBeVisible();
@@ -248,7 +246,6 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await expect(confirmDialog).toBeHidden();
     },
 
-    // Asks to archive the chore in the panel and dismisses it by clicking outside of it.
     dismissArchive: async () => {
       await strawboarPage.openChoreMenuItem("Archive");
       await expect(confirmDialog).toBeVisible();

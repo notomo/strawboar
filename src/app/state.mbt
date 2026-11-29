@@ -228,7 +228,6 @@ fn Model::open_labels(self : Model) -> Model {
 }
 
 ///|
-/// Edits the label `id` in the labels panel.
 fn Model::select_label(self : Model, id : Int32) -> Model {
   match self.labels.iter().find_first(l => l.id == id) {
     Some(label) =>

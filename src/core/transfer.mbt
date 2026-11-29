@@ -1,9 +1,7 @@
 ///|
-/// Maximum number of chores in one import.
 pub const MAX_IMPORT_CHORES : Int32 = 200
 
 ///|
-/// Maximum number of labels in one import.
 pub const MAX_IMPORT_LABELS : Int32 = 100
 
 ///|
@@ -207,7 +205,6 @@ pub fn ImportPlan::new(
 }
 
 ///|
-/// Changes to chores by an import.
 pub(all) struct ChoreChanges {
   updates : Array[Chore]
   /// New chores with their first due date.

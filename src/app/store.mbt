@@ -8,7 +8,6 @@ struct Store {
 }
 
 ///|
-/// Runs the async `f`, and then `done` with its result.
 fn[A] call(f : async () -> A, done : (Result[A, Error]) -> Unit) -> Unit {
   @web.spawn(f, done)
 }
@@ -89,7 +88,6 @@ fn Store::undo_completion(self : Store, completion_id : Int32) -> Unit {
 }
 
 ///|
-/// Saves the chore in the panel if it is valid.
 fn Store::submit_chore(self : Store) -> Unit {
   let (next, request) = self.model().submit_chore()
   self.update(_ => next)
@@ -105,7 +103,6 @@ fn Store::submit_chore(self : Store) -> Unit {
 }
 
 ///|
-/// Archives the chore in the panel.
 fn Store::archive(self : Store) -> Unit {
   guard self.model().editor() is Some({ id: Some(id), .. }) else { return }
   call(() => archive_chore(id), result => {
@@ -120,7 +117,6 @@ fn Store::archive(self : Store) -> Unit {
 }
 
 ///|
-/// Saves the label in the labels panel if it is valid.
 fn Store::submit_label(self : Store) -> Unit {
   let (next, request) = self.model().submit_label()
   self.update(_ => next)
@@ -136,7 +132,6 @@ fn Store::submit_label(self : Store) -> Unit {
 }
 
 ///|
-/// Deletes the label in the labels panel.
 fn Store::delete_label(self : Store) -> Unit {
   guard self.model().panel is Some(Labels({ id: Some(id), .. })) else { return }
   call(() => delete_label(id), result => {
@@ -151,7 +146,6 @@ fn Store::delete_label(self : Store) -> Unit {
 }
 
 ///|
-/// Imports the definitions in the import/export panel if they are valid.
 fn Store::import_definitions(self : Store) -> Unit {
   let (next, text) = self.model().submit_import()
   self.update(_ => next)
@@ -174,7 +168,6 @@ fn Store::import_definitions(self : Store) -> Unit {
 }
 
 ///|
-/// Asks before an action.
 fn Store::ask_confirm(self : Store, confirm : Confirm) -> Unit {
   self.update(model => { ..model, confirm: Some(confirm), })
   self.app.after_render(() => @ui.show_dialog(CONFIRM_ID, modal=true))

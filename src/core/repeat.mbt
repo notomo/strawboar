@@ -20,7 +20,6 @@ pub extend Monthly with ToJson::{to_json}
 pub extend Monthly with @json.FromJson::{from_json}
 
 ///|
-/// How a chore recurs.
 #derive(Eq)
 pub(all) enum Repeat {
   /// Due this many days after it was done.

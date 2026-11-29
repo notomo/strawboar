@@ -49,7 +49,6 @@ pub fn Chore::urgency(self : Chore, today : Date) -> Urgency {
 }
 
 ///|
-/// Orders by due date, earliest first.
 fn Chore::compare_due(self : Chore, other : Chore) -> Int32 {
   match self.next_due.compare(other.next_due) {
     0 => self.title.compare(other.title)

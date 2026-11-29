@@ -333,8 +333,10 @@ test "can_undo" {
 
 ///|
 test "completion_retention_start" {
-  // Completions shown in `recent` can be undone, so they must be kept.
-  assert_true(@core.COMPLETION_RETENTION_DAYS >= @core.RECENT_DAYS)
+  assert_true(
+    @core.COMPLETION_RETENTION_DAYS >= @core.RECENT_DAYS,
+    msg="Completions shown in `recent` can be undone, so they must be kept",
+  )
   inspect(
     @core.completion_retention_start(date("2026-11-13")),
     content="2026-08-16",

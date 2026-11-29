@@ -46,3 +46,12 @@ test "the repository is written in English" {
     reason="This is a public repository, so everything in it (UI text included) is in English",
   )
 }
+
+///|
+test "the commit-msg hook finds the same Japanese characters as the rule" {
+  let hook = @fs.read_file_to_string(".githooks/commit-msg")
+  assert_true(
+    hook.contains("const ranges = \{@rules.japanese_ranges_js()};"),
+    msg="Make the ranges of .githooks/commit-msg the same as @rules.japanese_ranges",
+  )
+}
