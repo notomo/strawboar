@@ -1,8 +1,7 @@
 ///|
-/// A calendar date without time or time zone.
 #derive(Eq, Compare)
 pub struct Date {
-  priv days : Int32 // days since 1970-01-01
+  priv days_since_1970 : Int32
 }
 
 ///|
@@ -17,8 +16,6 @@ pub(all) suberror DateError {
 }
 
 ///|
-/// Converts a civil date to days since 1970-01-01.
-/// See http://howardhinnant.github.io/date_algorithms.html
 fn days_from_civil(year : Int32, month : Int32, day : Int32) -> Int32 {
   let y = if month <= 2 { year - 1 } else { year }
   let era = (if y >= 0 { y } else { y - 399 }) / 400
@@ -49,7 +46,7 @@ pub fn Date::from_ymd(
   month : Int32,
   day : Int32,
 ) -> Date raise DateError {
-  let date : Date = { days: days_from_civil(year, month, day), }
+  let date : Date = { days_since_1970: days_from_civil(year, month, day), }
   guard month is (1..<=12) && day >= 1 && date.ymd() == (year, month, day) else {
     raise InvalidDate("\{year}-\{month}-\{day}")
   }
@@ -78,17 +75,17 @@ pub fn Date::from_unix_seconds(
   offset_minutes~ : Int32,
 ) -> Date {
   let local_minutes = (seconds / 60).floor() + offset_minutes.to_double()
-  { days: (local_minutes / 1440).floor().to_int(), }
+  { days_since_1970: (local_minutes / 1440).floor().to_int(), }
 }
 
 ///|
 pub fn Date::ymd(self : Date) -> (Int32, Int32, Int32) {
-  civil_from_days(self.days)
+  civil_from_days(self.days_since_1970)
 }
 
 ///|
 pub fn Date::add_days(self : Date, days : Int32) -> Date {
-  { days: self.days + days, }
+  { days_since_1970: self.days_since_1970 + days, }
 }
 
 ///|
@@ -108,13 +105,12 @@ pub fn Date::add_months(self : Date, months : Int32, day~ : Int32) -> Date {
   let year = if index >= 0 { index / 12 } else { (index - 11) / 12 }
   let month = index - year * 12 + 1
   let day = day.clamp(min=1, max=days_in_month(year, month))
-  { days: days_from_civil(year, month, day), }
+  { days_since_1970: days_from_civil(year, month, day), }
 }
 
 ///|
-/// Number of days from `self` to `other` (negative if `other` is earlier).
 pub fn Date::days_until(self : Date, other : Date) -> Int32 {
-  other.days - self.days
+  other.days_since_1970 - self.days_since_1970
 }
 
 ///|
@@ -143,7 +139,7 @@ pub fn Weekday::label(self : Weekday) -> String {
 
 ///|
 pub fn Date::weekday(self : Date) -> Weekday {
-  match (self.days % 7 + 11) % 7 {
+  match (self.days_since_1970 % 7 + 11) % 7 {
     0 => Sun
     1 => Mon
     2 => Tue

@@ -1,5 +1,4 @@
 ///|
-/// The model before the chores are loaded.
 fn Model::new() -> Model {
   {
     load: Loading,
@@ -235,7 +234,7 @@ fn Model::select_label(self : Model, id : Int32) -> Model {
 fn Model::submit_label(self : Model) -> (Model, (Int32?, @core.LabelInput)?) {
   guard self.panel is Some(Labels(form)) else { return (self, None) }
   let input : @core.LabelInput = { name: form.name, color: form.color, }
-  try input.validate(self.labels, id?=form.id) catch {
+  try input.validate(self.labels, editing_id?=form.id) catch {
     ValidationError(error) =>
       (self.edit_label(form => { ..form, error, }), None)
   } noraise {

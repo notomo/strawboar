@@ -101,7 +101,6 @@ pub fn spinner(label~ : String, style~ : Array[String] = []) -> @html.Html {
 }
 
 ///|
-/// A label and its control, stacked.
 pub fn field(children : Array[@html.Html]) -> @html.Html {
   @html.div(class="ui-field", children)
 }
@@ -112,7 +111,6 @@ pub fn field_label(for_? : String, id? : String, text : String) -> @html.Html {
 }
 
 ///|
-/// An error of a form, announced when it appears.
 pub fn field_error(id~ : String, text : String) -> @html.Html {
   @html.div(
     class="ui-field-error",

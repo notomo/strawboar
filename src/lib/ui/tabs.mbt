@@ -1,6 +1,4 @@
 ///|
-/// A list of tabs, which moves between them with the arrow keys.
-/// A tab is selected when it gets the focus, as its panel is cheap to show.
 pub fn tabs_list(
   aria_label? : String,
   attrs? : @html.Attrs,
@@ -62,7 +60,6 @@ pub fn[C : @html.IsChildren] tab(
 }
 
 ///|
-/// The panel of a tab, hidden unless it is selected.
 pub fn[C : @html.IsChildren] tab_panel(
   id~ : String,
   labelledby~ : String,

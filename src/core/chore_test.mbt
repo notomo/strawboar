@@ -143,10 +143,11 @@ test "dashboard groups and sorts chores" {
   ]
   let dashboard = @core.Dashboard::new(chores, date("2026-09-24"))
   let titles = (chores : Array[@core.Chore]) => chores.map(c => c.title)
-  // elapsed fraction: 9/7 > 32/30 > 1/1
-  assert_eq(titles(dashboard.soon), [
-    "weekly overdue 2d", "monthly overdue 2d", "daily today", "soon",
-  ])
+  assert_eq(
+    titles(dashboard.soon),
+    ["weekly overdue 2d", "monthly overdue 2d", "daily today", "soon"],
+    msg="by elapsed fraction: 9/7 > 32/30 > 1/1 > 9/10",
+  )
   assert_eq(titles(dashboard.later), ["later a", "later b"])
 }
 
@@ -244,7 +245,7 @@ test "validate" {
   let edited = { ..input, title: "Wash car", }.validate(
     [],
     chores=[chore(id=5, title="Wash car")],
-    id=5,
+    editing_id=5,
   ) catch {
     _ => abort("invalid")
   }
@@ -276,8 +277,10 @@ test "labels_in" {
 }
 
 ///|
-fn label_message(input : @core.LabelInput, id? : Int32) -> String {
-  try input.validate([label(1, "bath"), label(2, "weekly")], id?) catch {
+fn label_message(input : @core.LabelInput, editing_id? : Int32) -> String {
+  try
+    input.validate([label(1, "bath"), label(2, "weekly")], editing_id?)
+  catch {
     ValidationError(message) => message
   } noraise {
     valid => "ok: \{valid.name}"
@@ -297,8 +300,12 @@ test "validate label" {
     label_message({ ..input, name: "bath", }),
     content="A label named bath already exists.",
   )
-  // Renaming a label to its own name is allowed.
-  inspect(label_message({ ..input, name: "bath", }, id=1), content="ok: bath")
+}
+
+///|
+test "a label can be renamed to its own name" {
+  let input : @core.LabelInput = { name: "bath", color: Blue, }
+  inspect(label_message(input, editing_id=1), content="ok: bath")
 }
 
 ///|
@@ -412,15 +419,21 @@ test "monthly urgency follows the lead days" {
 }
 
 ///|
-test "monthly complete moves to the next due date whenever done, so that none is skipped" {
+test "a monthly chore done late moves to the next due date, so that none is skipped" {
   let c = chore(repeat=monthly(day=31), next_due="2026-10-31")
-  // done late
   let late = c.complete(date("2026-11-03"))
   inspect(late.next_due, content="2026-11-30")
   assert_eq(late.last_done.map(d => d.to_string()), Some("2026-11-03"))
-  // the day is kept after a shorter month
-  inspect(late.complete(date("2026-11-30")).next_due, content="2026-12-31")
-  // done early
+}
+
+///|
+test "a monthly chore keeps its day after a shorter month" {
+  let c = chore(repeat=monthly(day=31), next_due="2026-11-30")
+  inspect(c.complete(date("2026-11-30")).next_due, content="2026-12-31")
+}
+
+///|
+test "a monthly chore done early moves to the next due date" {
   let c = chore(repeat=monthly(months=3, day=1), next_due="2026-12-01")
   inspect(c.complete(date("2026-11-20")).next_due, content="2027-03-01")
 }
@@ -435,11 +448,22 @@ test "edit moves a monthly chore to its day in the month it is due" {
   let edited = c.edit(edit_repeat(monthly(day=25, lead_days=10)))
   inspect(edited.next_due, content="2026-10-25")
   assert_true(edited.repeat == monthly(day=25, lead_days=10))
-  // from after done
+}
+
+///|
+test "a chore due after it was done can become monthly" {
   let c = chore(interval_days=14, next_due="2026-10-12", last_done="2026-09-28")
   inspect(c.edit(edit_repeat(monthly(day=31))).next_due, content="2026-10-31")
-  // back to after done
-  inspect(edited.edit(edit_input(7)).next_due, content="2026-10-04")
+}
+
+///|
+test "a monthly chore can become due after it was done again" {
+  let c = chore(
+    repeat=monthly(day=25, lead_days=10),
+    next_due="2026-10-25",
+    last_done="2026-09-27",
+  )
+  inspect(c.edit(edit_input(7)).next_due, content="2026-10-04")
 }
 
 ///|
@@ -523,17 +547,17 @@ test "a monthly chore is not soon right after it is done" {
     next_due: Some(date("2027-01-31")),
     labels: [],
   }
-  // Done on its due day, it is due in the shortest month next.
+  let due_in_the_shortest_month_next = "2027-01-31"
   let valid = Array::makei(32, lead_days => monthly(day=31, lead_days~)).filter(repeat => {
       validation_message({ ..input, repeat, }) == "ok: Rent "
     },
   )
   assert_true(valid.length() > 0)
   let soon = valid.filter(repeat => {
-    let done = chore(repeat~, next_due="2027-01-31").complete(
-      date("2027-01-31"),
+    let done = chore(repeat~, next_due=due_in_the_shortest_month_next).complete(
+      date(due_in_the_shortest_month_next),
     )
-    urgency_label(done, "2027-01-31") == "soon"
+    urgency_label(done, due_in_the_shortest_month_next) == "soon"
   })
   assert_true(soon.is_empty(), msg="lead days that are always soon are valid")
 }
@@ -550,8 +574,11 @@ test "dashboard sorts monthly chores by the approximate interval" {
     ),
   ]
   let dashboard = @core.Dashboard::new(chores, date("2026-10-11"))
-  // elapsed fraction: 28/30 > 6/7
-  assert_eq(dashboard.soon.map(c => c.title), ["rent", "weekly"])
+  assert_eq(
+    dashboard.soon.map(c => c.title),
+    ["rent", "weekly"],
+    msg="by elapsed fraction: 28/30 > 6/7",
+  )
 }
 
 ///|
@@ -596,7 +623,11 @@ test "edit moves a chore due once to the given due date" {
   let moved = c.edit({ ..once, next_due: Some(date("2026-11-05")), })
   inspect(moved.next_due, content="2026-11-05")
   assert_true(moved.repeat == Once(lead_days=3))
-  // A recurring chore can become due once, and the other way around.
+}
+
+///|
+test "a recurring chore can become due once, and the other way around" {
+  let once = edit_repeat(Once(lead_days=3))
   let c = chore(interval_days=7, next_due="2026-09-27", last_done="2026-09-20")
   inspect(c.edit(once).next_due, content="2026-09-27")
   let c = chore(repeat=Once(lead_days=0), next_due="2026-10-10")

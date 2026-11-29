@@ -1,7 +1,4 @@
 ///|
-/// Colors a label can have. The palette is fixed so that every label stays
-/// readable on the dark theme. There is no gray, as it would look like the
-/// neutral UI.
 #derive(Eq)
 pub(all) enum LabelColor {
   Red
@@ -68,9 +65,15 @@ pub extend LabelColor with ToJson::{to_json}
 pub extend LabelColor with @json.FromJson::{from_json}
 
 ///|
+pub type LabelId = Int32
+
+///|
+pub type LabelName = String
+
+///|
 #derive(Eq, ToJson, FromJson)
 pub(all) struct Label {
-  id : Int32
+  id : LabelId
   name : String
   color : LabelColor
 }
@@ -107,7 +110,7 @@ pub const MAX_LABEL_LENGTH : Int32 = 30
 pub fn LabelInput::validate(
   self : LabelInput,
   labels : Array[Label],
-  id? : Int32,
+  editing_id? : Int32,
 ) -> LabelInput raise ValidationError {
   let name = self.name.trim().to_owned()
   guard name != "" else { raise ValidationError("Name is required.") }
@@ -116,7 +119,9 @@ pub fn LabelInput::validate(
       "Name must be at most \{MAX_LABEL_LENGTH} characters.",
     )
   }
-  guard !labels.iter().any(label => label.name == name && Some(label.id) != id) else {
+  guard !labels
+    .iter()
+    .any(label => label.name == name && Some(label.id) != editing_id) else {
     raise ValidationError("A label named \{name} already exists.")
   }
   { ..self, name, }

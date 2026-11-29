@@ -83,9 +83,12 @@ test "assert_none fails with the reason and the violations" {
 }
 
 ///|
-test "has_japanese" {
+test "has_japanese ignores the symbols of the UI" {
   assert_false(has_japanese("✓ Done · 10/12 – 10/18 ⋮ ›"))
-  // Kanji, hiragana and an ideographic comma, escaped to keep this file in English.
+}
+
+///|
+test "has_japanese finds kanji, kana, ideographic punctuation and full-width forms, escaped to keep this file in English" {
   assert_true(has_japanese("Done: \u{6383}\u{9664}"))
   assert_true(has_japanese("\u{305D}"))
   assert_true(has_japanese("Done\u{3001}"))
@@ -106,8 +109,9 @@ test "comment_lines counts the comment lines of each syntax" {
     #|/**
     #| * Block
     #| */
-    #|const a = 1; // trailing comments are not counted
-  inspect(comment_lines("a.ts", ts), content="3")
+    #|const a = 1; // trailing
+    #|const url = "https://example.com // not a comment";
+  inspect(comment_lines("a.ts", ts), content="4")
   inspect(comment_lines("index.html", "<!-- a\nb -->\n<p></p>"), content="2")
   inspect(comment_lines("db/seed.sql", "-- a\nSELECT 1;"), content="1")
   let hook =
@@ -123,19 +127,14 @@ test "comment_lines counts the comment lines of each syntax" {
 }
 
 ///|
-test "comment_violations keeps the limits exact" {
-  let counts = [("a.mbt", 2), ("b.mbt", 1), ("c.mbt", 0)]
-  let limits = [("a.mbt", 2), ("b.mbt", 3), ("gone.mbt", 1)]
-  assert_eq(comment_violations(counts, limits), [
-    "b.mbt: 1 comment lines, so lower its limit from 3", "gone.mbt: not counted any more, so remove its limit",
-  ])
-  assert_eq(comment_violations([("new.mbt", 1)], []), [
-    "new.mbt: 1 comment lines, more than 0",
+test "comment_violations lists the files with comments" {
+  assert_eq(comment_violations([("a.mbt", 2), ("b.mbt", 0)]), [
+    "a.mbt: 2 comment lines",
   ])
 }
 
 ///|
-test "applied migrations are exempt from the comment limits" {
+test "applied migrations are exempt from the comment rule" {
   assert_true(is_comment_exempt("db/migrations/0001_create_chores.sql"))
   assert_false(is_comment_exempt("db/seed.sql"))
 }

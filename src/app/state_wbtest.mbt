@@ -12,7 +12,6 @@ fn test_chore(id : Int32, labels~ : Array[Int32] = []) -> @core.Chore {
 }
 
 ///|
-/// A loaded model with labels 1 (red) and 2 (blue) and chores 1 and 2.
 fn test_model() -> Model {
   Model::new().loaded({
     today: test_date("2026-09-24"),
@@ -56,10 +55,9 @@ test "a completed chore can be undone and is recent" {
     ],
   )
 
-  // Undoing removes it before the response.
   let undone = model.start_undo(10)
   assert_true(undone.undo == None)
-  assert_true(undone.recent == [])
+  assert_true(undone.recent == [], msg="undoing removes it before the response")
 }
 
 ///|
@@ -76,8 +74,11 @@ test "a completed chore due once is removed and can be undone" {
     model.recent ==
     [{ completion_id: 10, chore_id: 1, title: "chore 1", done_on, once: true, }],
   )
-  // Undoing brings it back.
-  assert_eq(model.start_undo(10).undone(once).chores.map(c => c.id), [2, 1])
+  assert_eq(
+    model.start_undo(10).undone(once).chores.map(c => c.id),
+    [2, 1],
+    msg="undoing brings it back",
+  )
 }
 
 ///|
@@ -93,7 +94,10 @@ test "a chore due once sends its due date when edited" {
   guard request is Some((Some(1), input)) else { fail("no request") }
   assert_true(input.repeat == Once(lead_days=0))
   assert_eq(input.next_due.map(d => d.to_string()), Some("2026-10-05"))
-  // A recurring chore does not, as its due date follows the completions.
+}
+
+///|
+test "a recurring chore sends no due date when edited, as it follows the completions" {
   let (_, request) = test_model().open_chore(1).submit_chore()
   assert_true(request is Some((Some(1), { next_due: None, .. })))
 }
@@ -175,8 +179,10 @@ test "a deleted label is removed from the chores and the filter" {
   assert_eq(model.labels.map(l => l.id), [2])
   assert_eq(model.chores.map(c => c.labels), [[], [2]])
   assert_eq(model.label_filter, None)
-  // The form goes back to a new label.
-  assert_true(model.panel is Some(Labels({ id: None, .. })))
+  assert_true(
+    model.panel is Some(Labels({ id: None, .. })),
+    msg="the form goes back to a new label",
+  )
 }
 
 ///|

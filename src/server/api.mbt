@@ -3,20 +3,18 @@ priv suberror ApiError {
   BadRequest(String)
   NotFound
   Forbidden
-  /// The data changed since it was read, e.g. by another request.
   Conflict
   InternalError(String)
 }
 
 ///|
-/// Offset of the user's local time (Asia/Tokyo) from UTC.
-let local_offset_minutes = 540
+let tokyo_offset_minutes = 540
 
 ///|
 fn today() -> @core.Date {
   @core.Date::from_unix_seconds(
     @web.now_seconds(),
-    offset_minutes=local_offset_minutes,
+    offset_minutes=tokyo_offset_minutes,
   )
 }
 
@@ -39,11 +37,10 @@ async fn read_json(request : @web.Request) -> Json {
 }
 
 ///|
-/// `id` is the chore being edited.
 async fn read_chore_input(
   request : @web.Request,
   db : @cloudflare.D1Database,
-  id? : Int32,
+  editing_id? : Int32,
 ) -> @core.ChoreInput {
   let json = read_json(request)
   let input : @core.ChoreInput = @json.from_json(json) catch {
@@ -51,24 +48,23 @@ async fn read_chore_input(
   }
   let labels = list_labels(db)
   let chores = list_chores(db)
-  input.validate(labels, chores~, id?) catch {
+  input.validate(labels, chores~, editing_id?) catch {
     ValidationError(message) => raise BadRequest(message)
   }
 }
 
 ///|
-/// `id` is the label being edited.
 async fn read_label_input(
   request : @web.Request,
   db : @cloudflare.D1Database,
-  id? : Int32,
+  editing_id? : Int32,
 ) -> @core.LabelInput {
   let json = read_json(request)
   let input : @core.LabelInput = @json.from_json(json) catch {
     _ => raise BadRequest("Invalid label.")
   }
   let labels = list_labels(db)
-  input.validate(labels, id?) catch {
+  input.validate(labels, editing_id?) catch {
     ValidationError(message) => raise BadRequest(message)
   }
 }
@@ -122,7 +118,7 @@ async fn route(
     }
     ("PUT", ["api", "chores", id]) => {
       let id = parse_id(id)
-      let input = read_chore_input(request, db, id~)
+      let input = read_chore_input(request, db, editing_id=id)
       let chore = find_chore(db, id).edit(input)
       json_response(update_chore(db, chore).to_json(), 200)
     }
@@ -144,7 +140,7 @@ async fn route(
     }
     ("PUT", ["api", "labels", id]) => {
       let id = parse_id(id)
-      let input = read_label_input(request, db, id~)
+      let input = read_label_input(request, db, editing_id=id)
       let label : @core.Label = { id, name: input.name, color: input.color, }
       json_response(update_label(db, label).to_json(), 200)
     }

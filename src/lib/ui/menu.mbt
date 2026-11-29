@@ -1,9 +1,4 @@
-// A menu of actions under a button, shown as a popover: the browser puts it
-// above everything else and closes it on Escape or a click outside of it,
-// giving the focus back to the button.
-
 ///|
-/// Which edge of the button the menu is aligned to.
 pub(all) enum MenuAlign {
   Start
   End
@@ -20,8 +15,7 @@ fn menu_items(menu : @dom.Node) -> Array[@dom.Node] {
 }
 
 ///|
-/// Whether the menu was open when the pointer went down on its button.
-fn was_open(trigger : @dom.Node) -> Bool {
+fn was_open_on_pointerdown(trigger : @dom.Node) -> Bool {
   trigger.attribute("data-was-open") == Some("true")
 }
 
@@ -31,7 +25,7 @@ fn toggle(id : String) -> Unit {
     @dom.element_by_id(content_id(id)) is Some(menu) else {
     return
   }
-  if was_open(trigger) {
+  if was_open_on_pointerdown(trigger) {
     trigger.set_attribute("data-was-open", "false")
     return
   }
@@ -74,8 +68,6 @@ fn move_between_items(event : @dom.Event) -> Unit {
 }
 
 ///|
-/// A button that opens a menu of `items` made with `menu_item`.
-/// `label` names both the button and the menu.
 pub fn[C : @html.IsChildren] menu(
   id~ : String,
   label~ : String,
@@ -112,7 +104,6 @@ pub fn[C : @html.IsChildren] menu(
     @html.div(
       class="ui-menu",
       id=content_id(id),
-      // A click on an item closes the menu after the item handles it.
       on_click=() => hide(id),
       attrs=@html.Attrs::build()
         .popover("auto")

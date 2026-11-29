@@ -1,5 +1,4 @@
 ///|
-/// Short, because every row shows one. The panel has the full settings.
 fn interval_text(repeat : @core.Repeat) -> String {
   match repeat {
     AfterDone(1) => "daily"

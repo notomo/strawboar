@@ -147,8 +147,7 @@ test "import plan matches labels by name and chores by title" {
   assert_eq(Json(plan.label_updates), Json([label(1, "bath", color=Blue)]))
   assert_true(plan.label_creates == [{ name: "kitchen", color: Green, }])
 
-  // After the labels are saved.
-  let labels = [
+  let saved_labels = [
     label(1, "bath", color=Blue),
     label(3, "kitchen", color=Green),
     label(2, "weekly", color=Red),
@@ -158,7 +157,7 @@ test "import plan matches labels by name and chores by title" {
       chore(id=1, title="Clean bath", interval_days=7, last_done="2026-09-28"),
       chore(id=2, title="Descale kettle"),
     ],
-    labels,
+    saved_labels,
     today,
   )
   assert_eq(changes.updates.map(c => c.to_json()), [
@@ -271,10 +270,13 @@ test "once definitions" {
   assert_true(
     defs.chores.map(c => c.repeat) == [Once(lead_days=14), Once(lead_days=0)],
   )
-  // Unlike a recurring chore, an existing one moves to the imported due date.
-  let existing = chore(id=1, title="Passport", next_due="2026-11-01")
+  let existing_moves_to_the_imported_due_date_unlike_a_recurring_one = chore(
+    id=1,
+    title="Passport",
+    next_due="2026-11-01",
+  )
   let changes = @core.ImportPlan::new([], defs).chore_changes(
-    [existing],
+    [existing_moves_to_the_imported_due_date_unlike_a_recurring_one],
     [],
     date("2026-09-30"),
   )

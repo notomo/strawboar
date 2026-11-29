@@ -66,12 +66,29 @@ test "lib/html takes no attribute or event name from outside" {
 }
 
 ///|
-test "comments do not come back" {
+test "the repository has no comments" {
   @rules.assert_none(
-    @rules.comment_violations(
-      @rules.read_comment_counts(),
-      @rules.comment_limits,
+    @rules.comment_violations(@rules.read_comment_counts()),
+    reason="No comments: put the reason in a name, a type, a test or AGENTS.md instead",
+  )
+}
+
+///|
+test "the Worker has no preview URLs" {
+  let config = @fs.read_file_to_string("cloudflare.config.ts")
+  assert_true(
+    config.contains("previewUrls: false,"),
+    msg="A preview URL per version would easily be left outside of Cloudflare Access",
+  )
+}
+
+///|
+test "the manifest is fetched with cookies" {
+  let html = @fs.read_file_to_string("index.html")
+  assert_true(
+    html.contains(
+      "<link rel=\"manifest\" href=\"/manifest.webmanifest\" crossorigin=\"use-credentials\" />",
     ),
-    reason="Comments are being removed: put the reason in a name, a type, a test or AGENTS.md instead, and lower the limit of a file in src/rules/comment_limits.mbt when it has fewer",
+    msg="Cloudflare Access protects every path, so the manifest is only served with its cookie",
   )
 }

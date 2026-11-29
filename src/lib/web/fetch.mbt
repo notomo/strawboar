@@ -32,8 +32,6 @@ extern "js" fn send_ffi(
   #| }
 
 ///|
-/// Sends a request and returns the body of its response, or fails if the
-/// response is not successful (2xx).
 pub async fn send(
   method_~ : String,
   url : String,
@@ -44,8 +42,6 @@ pub async fn send(
 }
 
 ///|
-/// Starts `f` on the event loop of MoonBit's async and gives its result to
-/// `on_done`, so that a caller outside of it (e.g. a UI event) can run it.
 pub fn[A] spawn(
   f : async () -> A,
   on_done : (Result[A, Error]) -> Unit,

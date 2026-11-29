@@ -1,5 +1,3 @@
-// Renders icon.svg to the icons in ../public/ (PNG icons and a favicon with rounded corners).
-// Usage: node src/app/icon/generate.mjs
 import { chromium } from "@playwright/test";
 import { readFile, writeFile } from "node:fs/promises";
 
@@ -21,7 +19,6 @@ for (const [name, size] of icons) {
 }
 await browser.close();
 
-// A favicon is shown as is, so round the full-bleed background.
 if (!svg.includes("<rect ")) throw new Error("no <rect> to round in icon.svg");
-const favicon = svg.replace(/\s*<!--.*?-->/gs, "").replace("<rect ", '<rect rx="128" ');
-await writeFile(new URL("../public/favicon.svg", import.meta.url), favicon);
+const faviconWithRoundedBackground = svg.replace("<rect ", '<rect rx="128" ');
+await writeFile(new URL("../public/favicon.svg", import.meta.url), faviconWithRoundedBackground);

@@ -1,14 +1,10 @@
 ///|
-/// Fields a user can edit on a chore. `next_due` is the first due date and is
-/// only used when creating a chore; afterwards it follows the completions.
-/// A chore due once has no completions to follow, so it is its due date.
 pub(all) struct ChoreInput {
   title : String
   description : String
   repeat : Repeat
   next_due : Date?
-  /// Label ids.
-  labels : Array[Int32]
+  labels : Array[LabelId]
 }
 
 ///|
@@ -37,8 +33,6 @@ pub impl @json.FromJson for ChoreInput with fn from_json(json, path) {
 }
 
 ///|
-/// JSON of a chore as written by a user, shared by `ChoreInput` and
-/// `ChoreDefinition`, which refer to labels differently.
 fn chore_json(
   title~ : String,
   description~ : String,
@@ -60,7 +54,6 @@ fn chore_json(
 }
 
 ///|
-/// Reads the optional `next_due`, which is `None` if missing or null.
 fn read_next_due(
   json : Json,
   path : @json.JsonPath,
@@ -74,7 +67,6 @@ fn read_next_due(
 }
 
 ///|
-/// Reads the optional `description`, which is empty if missing.
 fn read_description(
   json : Json,
   path : @json.JsonPath,
@@ -118,20 +110,16 @@ pub(all) suberror ValidationError {
 }
 
 ///|
-/// Returns the input with a trimmed title and description and without
-/// duplicate labels, or
-/// raises a user-facing message. Every label must be one of `labels`, and the
-/// title must differ from the other `chores`; `id` is the chore being edited.
 pub fn ChoreInput::validate(
   self : ChoreInput,
   labels : Array[Label],
   chores~ : Array[Chore],
-  id? : Int32,
+  editing_id? : Int32,
 ) -> ChoreInput raise ValidationError {
   let title = validate_title(self.title)
   guard !chores
     .iter()
-    .any(chore => chore.title == title && Some(chore.id) != id) else {
+    .any(chore => chore.title == title && Some(chore.id) != editing_id) else {
     raise ValidationError("A chore titled \{title} already exists.")
   }
   let description = validate_description(self.description)
@@ -176,7 +164,6 @@ fn validate_interval(interval_days : Int32) -> Unit raise ValidationError {
 }
 
 ///|
-/// Drops duplicate labels, keeping the first order.
 fn[T : Eq] validate_labels(labels : Array[T]) -> Array[T] raise ValidationError {
   let labels = labels.fold(init=[], (acc, label) => {
     if acc.contains(label) {

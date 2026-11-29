@@ -27,8 +27,6 @@ extern "js" fn verify_rs256_ffi(
   #| }
 
 ///|
-/// Verifies an RS256 signature (base64url encoded) with a JWK public key.
-/// Returns false for any malformed input.
 pub async fn verify_rs256(
   jwk : String,
   signing_input : String,
@@ -38,8 +36,6 @@ pub async fn verify_rs256(
 }
 
 ///|
-/// Decodes a base64url string as UTF-8.
-/// Returns an empty string for malformed input.
 pub extern "js" fn base64url_decode(input : String) -> String =
   #| (input) => {
   #|   try {

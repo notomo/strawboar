@@ -1,5 +1,4 @@
 ///|
-/// A short message, announced politely, with an optional action after it.
 pub fn toast(
   id~ : String,
   title~ : String,

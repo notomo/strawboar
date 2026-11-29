@@ -1,5 +1,3 @@
-/* The root of the components: the colors and radius of the dark theme, used
-   through var(--ui-*). */
 .ui-theme {
   color-scheme:dark;
   --ui-radius:0.625rem;

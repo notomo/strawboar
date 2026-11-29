@@ -1,5 +1,4 @@
 #!/bin/sh
-# Commit messages are in English like the rest of this public repository.
 set -e
 node -e '
 const lines = require("fs").readFileSync(process.argv[1], "utf8").split("\n");

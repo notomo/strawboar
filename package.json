@@ -10,6 +10,7 @@
     "test": "moon test --target js",
     "test:e2e": "playwright test",
     "build": "cf build",
+    "icons": "node src/app/icon/generate.mjs",
     "start": "node --run db:migrate:local && vite --open",
     "dev": "node --run db:migrate:local && vite",
     "preview": "node --run build && node --run db:migrate:local && vite preview",

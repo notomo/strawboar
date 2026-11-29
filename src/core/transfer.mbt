@@ -10,8 +10,7 @@ pub(all) struct ChoreDefinition {
   description : String
   repeat : Repeat
   next_due : Date?
-  /// Label names.
-  labels : Array[String]
+  labels : Array[LabelName]
 }
 
 ///|
@@ -46,9 +45,6 @@ pub extend ChoreDefinition with ToJson::{to_json}
 pub extend ChoreDefinition with @json.FromJson::{from_json}
 
 ///|
-/// Returns the definition with a trimmed title, description and label names
-/// and without duplicate labels, or raises a user-facing message. Every label
-/// must be one of `label_names`, which are trimmed like `LabelInput::validate`.
 fn ChoreDefinition::validate(
   self : ChoreDefinition,
   label_names : Array[String],
@@ -138,7 +134,6 @@ fn color_names() -> String {
 pub(all) struct ImportPlan {
   label_updates : Array[Label]
   label_creates : Array[LabelInput]
-  /// Validated chores whose labels are all existing or imported.
   chores : Array[ChoreDefinition]
 }
 
@@ -197,7 +192,6 @@ pub fn ImportPlan::new(
 ///|
 pub(all) struct ChoreChanges {
   updates : Array[Chore]
-  /// New chores with their first due date.
   creates : Array[(ChoreInput, Date)]
 }
 
@@ -232,7 +226,6 @@ pub fn ImportPlan::chore_changes(
 }
 
 ///|
-/// Response of `POST /api/chores/import`.
 #derive(Eq, ToJson, FromJson)
 pub(all) struct ImportResult {
   created : Int32

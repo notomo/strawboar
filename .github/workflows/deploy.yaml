@@ -41,9 +41,9 @@ jobs:
           cache: 'npm'
       - run: npm ci
 
-      - uses: hustcer/setup-moonbit@v1.26
+      - name: Set up the MoonBit toolchain used locally (moonc in `moon version --all`)
+        uses: hustcer/setup-moonbit@v1.26
         with:
-          # The toolchain used locally (moonc in `moon version --all`).
           version: 0.10.20+65efd5b93
           core-version: 0.10.20+65efd5b93
       - run: moon update

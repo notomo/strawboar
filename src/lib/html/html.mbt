@@ -1,11 +1,8 @@
 ///|
 struct Element {
   tag : String
-  /// Identifies the element among its siblings, so that the same element is
-  /// updated when they are reordered. See `IsChildren` for `Map`.
   key : String?
   attrs : Array[(String, String)]
-  /// The `value` property of an input or a text area.
   value : String?
   handlers : Array[(String, (@dom.Event) -> Unit)]
   children : Array[Html]
@@ -15,7 +12,6 @@ struct Element {
 pub enum Html {
   Element(Element)
   Text(String)
-  /// Children rendered in place of it, without an element around them.
   Fragment(Array[Html])
 }
 
@@ -33,7 +29,6 @@ pub fn fragment(children : Array[Html]) -> Html {
 }
 
 ///|
-/// What can be given as the children of an element.
 pub(open) trait IsChildren {
   fn to_children(Self) -> Array[Html]
 }
@@ -57,7 +52,6 @@ pub impl IsChildren for Array[Html] with fn to_children(self) {
 }
 
 ///|
-/// Children keyed by the keys of the map, in its order.
 pub impl IsChildren for Map[String, Html] with fn to_children(self) {
   self
   .iter()

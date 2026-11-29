@@ -13,16 +13,11 @@ fn tab_id(tab : Tab) -> String {
 }
 
 ///|
-/// The tabs with their counts. They are in the header so that every tab can be
-/// reached however long the list of the selected one is.
 fn tabs_view(model : Model, today : @core.Date, store : Store) -> Html {
   let (dashboard, recent) = filtered(model, today)
   @ui.tabs_list(
     aria_label="Chores",
-    // The active tab is outlined like the row open in the editor.
     style=[
-      // Each tab is a bordered box on the page background instead of sitting on
-      // a muted strip, whose color is the same as the active tab.
       "width:100%;gap:0.375rem;background:transparent;--ui-tab-active-bg:var(--ui-accent);--ui-tab-active-border:var(--ui-primary);--ui-tab-active-shadow:0 0 0 1px var(--ui-primary)",
     ],
     [
@@ -48,7 +43,6 @@ fn tabs_view(model : Model, today : @core.Date, store : Store) -> Html {
         ],
         [
           @html.text("\{name} "),
-          // Lighter than the list, which is the color of Secondary.
           @ui.badge(
             variant=Secondary,
             style=[
@@ -99,7 +93,6 @@ fn chore_panel(
 }
 
 ///|
-/// e.g. `10/12 – 10/18`, so that it is clear which days Done covers.
 fn recent_caption(today : @core.Date) -> String {
   let from = today.add_days(1 - @core.RECENT_DAYS)
   "\{short_date(from)} – \{short_date(today)}"
@@ -113,17 +106,15 @@ fn card_style() -> String {
 ///|
 fn row_state(model : Model, chore_id : Int32) -> RowState {
   match (model.panel_open, model.selected_id()) {
-    (false, _) => Normal
-    (true, Some(id)) if id == chore_id => Selected
-    (true, _) => Behind
+    (false, _) => PanelClosed
+    (true, Some(id)) if id == chore_id => OpenInPanel
+    (true, _) => PanelOpenForAnother
   }
 }
 
 ///|
-/// A row of a chore. The one open in the editor is highlighted and raised above
-/// the backdrop; it ignores taps so that tapping it closes the panel like the backdrop.
 fn card(state : RowState, content : Array[Html]) -> Html {
-  if state is Selected {
+  if state is OpenInPanel {
     li(
       attrs=@html.Attrs::build().aria_current("true"),
       style=[
@@ -138,9 +129,6 @@ fn card(state : RowState, content : Array[Html]) -> Html {
 }
 
 ///|
-/// The clickable area that opens the editor. It shows a chevron so it reads as a link.
-/// While the panel is open for another chore, it is raised above the backdrop so
-/// that tapping it switches the panel to this chore.
 fn edit_area(
   chore_id : Int32,
   state : RowState,
@@ -153,8 +141,8 @@ fn edit_area(
     style=[
       "flex:1;min-width:0;height:auto;justify-content:space-between;gap:0.75rem;padding:0.625rem 0.75rem;text-align:left;white-space:normal;font-weight:inherit",
       match state {
-        Behind => "position:relative;z-index:11"
-        Normal | Selected => ""
+        PanelOpenForAnother => "position:relative;z-index:11"
+        PanelClosed | OpenInPanel => ""
       },
     ],
     [
@@ -203,8 +191,6 @@ fn chore_row(
           "display:flex;flex-wrap:wrap;align-items:center;column-gap:0.5rem;row-gap:0.25rem;font-size:0.875rem",
         ],
         [
-          // A tag of its own, so that it is not read as one run of words with
-          // the last done.
           span(
             style=[
               "padding:0.0625rem 0.5rem;border-radius:0.375rem;background:var(--ui-input);font-weight:500;color:var(--ui-foreground)",
@@ -215,7 +201,6 @@ fn chore_row(
             style=[muted],
             with_numbers(
               match chore.repeat {
-                // Its last done says nothing, as it is over when done.
                 Once(..) => "due \{short_date(chore.next_due)}"
                 AfterDone(_) | Monthly(_) =>
                   last_done_text(chore.last_done, today)
@@ -258,7 +243,6 @@ fn dated_row(
 }
 
 ///|
-/// The date on the right of a row, as prominent as the title.
 fn date_text(date : @core.Date) -> Html {
   span(
     style=["font-size:0.9375rem;flex-shrink:0", number_style],

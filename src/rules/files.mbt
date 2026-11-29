@@ -1,5 +1,3 @@
-// `moon test` runs at the module root, so paths are relative to it.
-
 ///|
 fn walk(dir : String) -> Array[String] raise @fs.IOError {
   @fs.read_dir(dir)
@@ -14,7 +12,6 @@ fn walk(dir : String) -> Array[String] raise @fs.IOError {
 }
 
 ///|
-/// Files under `dir` whose name ends with `suffix` and that contain `needle`.
 pub fn files_containing(
   dir : String,
   suffix~ : String,
@@ -26,7 +23,6 @@ pub fn files_containing(
 }
 
 ///|
-/// Packages of this module and the packages of this module they import.
 pub fn read_packages() -> Map[String, Array[String]] raise @fs.IOError {
   walk("src")
   .filter(path => path.has_suffix("/moon.pkg"))
@@ -40,7 +36,6 @@ pub fn read_ffi_packages() -> Set[String] raise @fs.IOError {
 }
 
 ///|
-/// Text files of this repository, except the ones generated or installed.
 pub fn read_text_files() -> Array[(String, String)] raise @fs.IOError {
   let root = @fs.read_dir(".").filter(name => !@fs.is_dir(name))
   ["src", "e2e", "db", ".github", ".githooks"]

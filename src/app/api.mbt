@@ -28,13 +28,11 @@ async fn complete_chore(id : Int32) -> @core.Completed {
 }
 
 ///|
-/// Returns the chore with its previous due date.
 async fn undo_completion(completion_id : Int32) -> @core.Chore {
   send_json("DELETE", "/api/completions/\{completion_id}")
 }
 
 ///|
-/// Adds a chore if `id` is `None`, or updates it.
 async fn save_chore(id : Int32?, input : @core.ChoreInput) -> @core.Chore {
   match id {
     None => send_json("POST", "/api/chores", body=input.to_json())
@@ -48,7 +46,6 @@ async fn archive_chore(id : Int32) -> Unit {
 }
 
 ///|
-/// Adds a label if `id` is `None`, or updates it.
 async fn save_label(id : Int32?, input : @core.LabelInput) -> @core.Label {
   match id {
     None => send_json("POST", "/api/labels", body=input.to_json())

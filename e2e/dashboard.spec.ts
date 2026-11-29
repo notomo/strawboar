@@ -1,11 +1,13 @@
 import { test as base, expect, type TestInfo } from "@playwright/test";
 import { openPage } from "./page";
 
-// The Worker rejects requests that change data without being same-origin,
-// so API calls of the tests send the origin like a browser does.
 const test = base.extend({
   request: async ({ playwright, baseURL }, use) => {
-    const request = await playwright.request.newContext({ baseURL, extraHTTPHeaders: { origin: baseURL! } });
+    const sameOriginLikeABrowserAsTheWorkerRejectsOtherChanges = { origin: baseURL! };
+    const request = await playwright.request.newContext({
+      baseURL,
+      extraHTTPHeaders: sameOriginLikeABrowserAsTheWorkerRejectsOtherChanges,
+    });
     await use(request);
     await request.dispose();
   },
@@ -29,8 +31,7 @@ function uniqueTitle(testInfo: TestInfo, name: string): string {
   return `${name} ${testInfo.project.name} ${Date.now()}`;
 }
 
-function today(): string {
-  // Same as the Worker: Asia/Tokyo
+function todayInTokyoLikeTheWorker(): string {
   return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
@@ -65,8 +66,7 @@ test("marks a chore as done and undoes it", async ({ page }, testInfo) => {
   await expect(strawboar.getLaterRow(title)).toBeHidden();
   await strawboar.openLater();
   await expect(strawboar.getLaterRow(title)).toBeVisible();
-  // Completions left by other tests are counted too.
-  await expect(strawboar.getRecentTab()).toHaveText(/^Done \d+$/);
+  await expect(strawboar.getRecentTab(), "completions left by other tests are counted too").toHaveText(/^Done \d+$/);
   await expect(strawboar.getRecentRow(title)).toBeHidden();
   await strawboar.openRecent();
   await expect(strawboar.getRecentRow(title)).toBeVisible();
@@ -89,11 +89,12 @@ test("opens and closes the panel", async ({ page }, testInfo) => {
   const current = strawboar.getCurrentRow();
   await expect(current).toHaveCount(0);
 
-  // The chore open in the panel is highlighted.
-  await strawboar.openChore(first);
-  await expect(strawboar.getTitleInput()).toHaveValue(first);
-  await expect(current).toHaveCount(1);
-  await expect(current).toContainText(first);
+  await test.step("the chore open in the panel is highlighted", async () => {
+    await strawboar.openChore(first);
+    await expect(strawboar.getTitleInput()).toHaveValue(first);
+    await expect(current).toHaveCount(1);
+    await expect(current).toContainText(first);
+  });
 
   await strawboar.close();
   await expect(strawboar.getEditor()).toBeHidden();
@@ -104,22 +105,23 @@ test("opens and closes the panel", async ({ page }, testInfo) => {
   await strawboar.tapOutsideEditor({ hasTouch: !!testInfo.project.use.hasTouch });
   await expect(strawboar.getEditor()).toBeHidden();
   await expect(strawboar.getEditorBackdrop()).toHaveCount(0);
-  // On iPad, closing the panel gives the focus back to the list, which must not be outlined.
-  await strawboar.getSoonPanel().focus();
-  await expect(strawboar.getSoonPanel()).toBeFocused();
-  await expect(strawboar.getSoonPanel()).toHaveCSS("outline-style", "none");
+  await test.step("On iPad, closing the panel gives the focus back to the list, which must not be outlined", async () => {
+    await strawboar.getSoonPanel().focus();
+    await expect(strawboar.getSoonPanel()).toBeFocused();
+    await expect(strawboar.getSoonPanel()).toHaveCSS("outline-style", "none");
+  });
 
-  // Nothing is left over the dashboard.
-  await strawboar.openChore(first);
-  await expect(strawboar.getTitleInput()).toHaveValue(first);
+  await test.step("nothing is left over the dashboard", async () => {
+    await strawboar.openChore(first);
+    await expect(strawboar.getTitleInput()).toHaveValue(first);
+  });
 });
 
 test("switches the panel and closes it by tapping the header", async ({ page }, testInfo) => {
   const first = uniqueTitle(testInfo, "Wipe windows");
   const second = uniqueTitle(testInfo, "Descale kettle");
   const strawboar = await openPage({ page });
-  // The panel covers the whole screen on mobile.
-  test.skip(strawboar.isNarrow(), "neither the chores nor the header are visible beside the panel");
+  test.skip(strawboar.isNarrow(), "the panel covers the whole screen, so neither the chores nor the header are visible beside it");
   await strawboar.addChore(first, "7");
   await strawboar.addChore(second, "30");
 
@@ -155,28 +157,31 @@ test("filters chores by label", async ({ page }, testInfo) => {
   await expect(strawboar.getSoonRow(fan)).toBeVisible();
   await expect(strawboar.getSoonRow(bath)).toHaveCount(0);
 
-  // Clicking the active label clears the filter.
-  await strawboar.toggleLabelFilter("kitchen");
-  await expect(strawboar.getLabelFilterButton("kitchen")).toHaveAttribute("aria-pressed", "false");
-  await expect(strawboar.getSoonRow(bath)).toBeVisible();
+  await test.step("clicking the active label clears the filter", async () => {
+    await strawboar.toggleLabelFilter("kitchen");
+    await expect(strawboar.getLabelFilterButton("kitchen")).toHaveAttribute("aria-pressed", "false");
+    await expect(strawboar.getSoonRow(bath)).toBeVisible();
+  });
 
-  // Labels are kept after reload and can be edited.
-  await strawboar.reload();
-  await strawboar.openChore(fan);
-  await expect(strawboar.getLabelToggle("kitchen")).toHaveAttribute("aria-pressed", "true");
-  await expect(strawboar.getLabelToggle("bath")).toHaveAttribute("aria-pressed", "false");
-  await strawboar.getLabelToggle("kitchen").click();
-  await strawboar.save();
-  await expect(strawboar.getEditor()).toBeHidden();
-  await expect(strawboar.getRowLabels(fan)).toHaveCount(0);
+  await test.step("labels are kept after reload and can be edited", async () => {
+    await strawboar.reload();
+    await strawboar.openChore(fan);
+    await expect(strawboar.getLabelToggle("kitchen")).toHaveAttribute("aria-pressed", "true");
+    await expect(strawboar.getLabelToggle("bath")).toHaveAttribute("aria-pressed", "false");
+    await strawboar.getLabelToggle("kitchen").click();
+    await strawboar.save();
+    await expect(strawboar.getEditor()).toBeHidden();
+    await expect(strawboar.getRowLabels(fan)).toHaveCount(0);
+  });
 
-  // Completions are filtered too.
-  await strawboar.complete(bath);
-  await strawboar.openRecent();
-  await strawboar.toggleLabelFilter("weekly");
-  await expect(strawboar.getRecentRow(bath)).toHaveCount(1);
-  await strawboar.toggleLabelFilter("kitchen");
-  await expect(strawboar.getRecentRow(bath)).toHaveCount(0);
+  await test.step("completions are filtered too", async () => {
+    await strawboar.complete(bath);
+    await strawboar.openRecent();
+    await strawboar.toggleLabelFilter("weekly");
+    await expect(strawboar.getRecentRow(bath)).toHaveCount(1);
+    await strawboar.toggleLabelFilter("kitchen");
+    await expect(strawboar.getRecentRow(bath)).toHaveCount(0);
+  });
 });
 
 test("manages labels with colors", async ({ page }, testInfo) => {
@@ -196,29 +201,32 @@ test("manages labels with colors", async ({ page }, testInfo) => {
   await expect(badge).toHaveText(["bath"]);
   await expect(badge).toHaveCSS("color", "rgb(96, 165, 250)");
 
-  // Renaming and recoloring applies to every chore with the label.
-  await strawboar.openLabels();
-  await strawboar.selectLabel("bath");
-  await expect(strawboar.getLabelNameInput()).toHaveValue("bath");
-  await expect(strawboar.getLabelColorButton("blue")).toHaveAttribute("aria-pressed", "true");
-  // Clicking the label being edited goes back to a new label.
-  await strawboar.selectLabel("bath");
-  await expect(strawboar.getLabelListButton("bath")).toHaveAttribute("aria-current", "false");
-  await expect(strawboar.getLabelNameInput()).toHaveValue("");
-  await expect(strawboar.getAddLabelButton()).toBeVisible();
-  await strawboar.selectLabel("bath");
-  await strawboar.getLabelNameInput().fill("bathroom");
-  await strawboar.getLabelColorButton("pink").click();
-  await strawboar.save();
-  await expect(strawboar.getLabelList()).toHaveText("bathroom");
-  await expect(badge).toHaveText(["bathroom"]);
-  await expect(badge).toHaveCSS("color", "rgb(244, 114, 182)");
+  await test.step("renaming and recoloring applies to every chore with the label", async () => {
+    await strawboar.openLabels();
+    await strawboar.selectLabel("bath");
+    await expect(strawboar.getLabelNameInput()).toHaveValue("bath");
+    await expect(strawboar.getLabelColorButton("blue")).toHaveAttribute("aria-pressed", "true");
+  });
+  await test.step("clicking the label being edited goes back to a new label", async () => {
+    await strawboar.selectLabel("bath");
+    await expect(strawboar.getLabelListButton("bath")).toHaveAttribute("aria-current", "false");
+    await expect(strawboar.getLabelNameInput()).toHaveValue("");
+    await expect(strawboar.getAddLabelButton()).toBeVisible();
+    await strawboar.selectLabel("bath");
+    await strawboar.getLabelNameInput().fill("bathroom");
+    await strawboar.getLabelColorButton("pink").click();
+    await strawboar.save();
+    await expect(strawboar.getLabelList()).toHaveText("bathroom");
+    await expect(badge).toHaveText(["bathroom"]);
+    await expect(badge).toHaveCSS("color", "rgb(244, 114, 182)");
+  });
 
-  // Deleting removes it from the chores.
-  await strawboar.selectLabel("bathroom");
-  await strawboar.deleteLabel();
-  await expect(strawboar.getLabelList()).toHaveCount(0);
-  await expect(badge).toHaveCount(0);
+  await test.step("deleting removes it from the chores", async () => {
+    await strawboar.selectLabel("bathroom");
+    await strawboar.deleteLabel();
+    await expect(strawboar.getLabelList()).toHaveCount(0);
+    await expect(badge).toHaveCount(0);
+  });
 
   await strawboar.reload();
   await expect(strawboar.getSoonRow(title)).toBeVisible();
@@ -229,7 +237,7 @@ test("manages labels with colors", async ({ page }, testInfo) => {
 test("undoes the latest completion from the panel", async ({ page, request }, testInfo) => {
   const title = uniqueTitle(testInfo, "Water plants");
   const created = await request.post("/api/chores", {
-    data: { title, interval_days: 4, next_due: today(), labels: [] },
+    data: { title, interval_days: 4, next_due: todayInTokyoLikeTheWorker(), labels: [] },
   });
   const { id } = (await created.json()) as { id: number };
   const completionIds: number[] = [];
@@ -237,8 +245,10 @@ test("undoes the latest completion from the panel", async ({ page, request }, te
     const response = await request.post(`/api/chores/${id}/complete`);
     completionIds.push(((await response.json()) as { completion_id: number }).completion_id);
   }
-  // Only the latest completion can be undone.
-  expect((await request.delete(`/api/completions/${completionIds[0]}`)).status()).toBe(400);
+  expect(
+    (await request.delete(`/api/completions/${completionIds[0]}`)).status(),
+    "only the latest completion can be undone",
+  ).toBe(400);
 
   const strawboar = await openPage({ page });
   await strawboar.openRecent();
@@ -252,17 +262,18 @@ test("undoes the latest completion from the panel", async ({ page, request }, te
   await strawboar.undoLastDone();
   await expect(strawboar.getRecentRow(title)).toHaveCount(1);
 
-  // The previous completion is the latest now, so it can be undone too.
-  await strawboar.undoLastDone();
-  await expect(strawboar.getRecentRow(title)).toHaveCount(0);
-  await strawboar.askUndoLastDone();
-  await expect(strawboar.getConfirmDialog()).toContainText("Nothing to undo");
-  await strawboar.getConfirmButton("OK").click();
-  await expect(strawboar.getConfirmDialog()).toBeHidden();
-  await expect(strawboar.getEditor()).toBeVisible();
-  await strawboar.close();
-  await strawboar.openSoon();
-  await expect(strawboar.getSoonRow(title)).toBeVisible();
+  await test.step("the previous completion is the latest now, so it can be undone too", async () => {
+    await strawboar.undoLastDone();
+    await expect(strawboar.getRecentRow(title)).toHaveCount(0);
+    await strawboar.askUndoLastDone();
+    await expect(strawboar.getConfirmDialog()).toContainText("Nothing to undo");
+    await strawboar.getConfirmButton("OK").click();
+    await expect(strawboar.getConfirmDialog()).toBeHidden();
+    await expect(strawboar.getEditor()).toBeVisible();
+    await strawboar.close();
+    await strawboar.openSoon();
+    await expect(strawboar.getSoonRow(title)).toBeVisible();
+  });
 
   await strawboar.reload();
   await expect(strawboar.getSoonRow(title)).toContainText("never");
@@ -283,7 +294,7 @@ test("exports and imports definitions", async ({ page }, testInfo) => {
   const exported = JSON.parse(await strawboar.getDefinitionsInput().inputValue());
   expect(exported).toEqual({
     labels: [{ name: "bath", color: "blue" }],
-    chores: [{ title: existing, interval_days: 7, labels: ["bath"], next_due: today() }],
+    chores: [{ title: existing, interval_days: 7, labels: ["bath"], next_due: todayInTokyoLikeTheWorker() }],
   });
 
   await strawboar.importDefinitions(JSON.stringify({ labels: [], chores: [{}] }));
@@ -291,24 +302,25 @@ test("exports and imports definitions", async ({ page }, testInfo) => {
     "Chore #1: title, interval_days, monthly or once, and labels are required.",
   );
 
-  // Matched by name and title: existing ones are updated and others are added.
-  const definitions = {
-    labels: [
-      { name: "bath", color: "red" },
-      { name: "daily", color: "green" },
-      { name: "kitchen", color: "teal" },
-    ],
-    chores: [
-      { ...exported.chores[0], interval_days: 1, labels: ["daily", "bath"] },
-      { title: added, interval_days: 30, labels: ["kitchen"] },
-    ],
-  };
-  await strawboar.importDefinitions(JSON.stringify(definitions));
-  await expect(strawboar.getEditor()).toBeHidden();
-  await expect(strawboar.getRowLabels(existing)).toHaveText(["bath", "daily"]);
-  await expect(strawboar.getRowLabels(existing).first()).toHaveCSS("color", "rgb(248, 113, 113)");
-  await expect(strawboar.getRowLabels(added)).toHaveText(["kitchen"]);
-  await expect(strawboar.getSoonRows()).toHaveCount(2);
+  await test.step("matched by name and title: existing ones are updated and others are added", async () => {
+    const definitions = {
+      labels: [
+        { name: "bath", color: "red" },
+        { name: "daily", color: "green" },
+        { name: "kitchen", color: "teal" },
+      ],
+      chores: [
+        { ...exported.chores[0], interval_days: 1, labels: ["daily", "bath"] },
+        { title: added, interval_days: 30, labels: ["kitchen"] },
+      ],
+    };
+    await strawboar.importDefinitions(JSON.stringify(definitions));
+    await expect(strawboar.getEditor()).toBeHidden();
+    await expect(strawboar.getRowLabels(existing)).toHaveText(["bath", "daily"]);
+    await expect(strawboar.getRowLabels(existing).first()).toHaveCSS("color", "rgb(248, 113, 113)");
+    await expect(strawboar.getRowLabels(added)).toHaveText(["kitchen"]);
+    await expect(strawboar.getSoonRows()).toHaveCount(2);
+  });
 });
 
 test("opens import/export at the top of a long list", async ({ page, request }, testInfo) => {
@@ -319,7 +331,7 @@ test("opens import/export at the top of a long list", async ({ page, request }, 
   }
   for (let i = 0; i < 15; i++) {
     const response = await request.post("/api/chores", {
-      data: { title: uniqueTitle(testInfo, `Chore ${i}`), interval_days: 7, next_due: today(), labels: labelIds },
+      data: { title: uniqueTitle(testInfo, `Chore ${i}`), interval_days: 7, next_due: todayInTokyoLikeTheWorker(), labels: labelIds },
     });
     expect(response.ok()).toBeTruthy();
   }
@@ -334,7 +346,7 @@ test("opens import/export at the top of a long list", async ({ page, request }, 
 test("keeps the tabs at the top while scrolling", async ({ page, request }, testInfo) => {
   for (let i = 0; i < 20; i++) {
     const response = await request.post("/api/chores", {
-      data: { title: uniqueTitle(testInfo, `Chore ${i}`), interval_days: 7, next_due: today(), labels: [] },
+      data: { title: uniqueTitle(testInfo, `Chore ${i}`), interval_days: 7, next_due: todayInTokyoLikeTheWorker(), labels: [] },
     });
     expect(response.ok()).toBeTruthy();
   }
@@ -344,13 +356,15 @@ test("keeps the tabs at the top while scrolling", async ({ page, request }, test
   await strawboar.scrollToBottom();
   await expect(strawboar.getSoonRows().first()).not.toBeInViewport();
   await expect(strawboar.getToday()).toBeInViewport();
-  // The other tabs can be reached however long Soon is.
-  await strawboar.openLater();
-  // Only the selected tab is in the tab order; the arrow keys reach the others.
-  await expect(strawboar.getSoonTab()).toHaveAttribute("tabindex", "-1");
-  await strawboar.getLaterTab().press("ArrowLeft");
-  await expect(strawboar.getSoonTab()).toBeFocused();
-  await expect(strawboar.getSoonTab()).toHaveAttribute("aria-selected", "true");
+  await test.step("the other tabs can be reached however long Soon is", async () => {
+    await strawboar.openLater();
+  });
+  await test.step("only the selected tab is in the tab order; the arrow keys reach the others", async () => {
+    await expect(strawboar.getSoonTab()).toHaveAttribute("tabindex", "-1");
+    await strawboar.getLaterTab().press("ArrowLeft");
+    await expect(strawboar.getSoonTab()).toBeFocused();
+    await expect(strawboar.getSoonTab()).toHaveAttribute("aria-selected", "true");
+  });
 });
 
 test("serves the web app manifest", async ({ request }) => {
@@ -362,14 +376,16 @@ test("serves the web app manifest", async ({ request }) => {
 
 test("logs out through Cloudflare Access", async ({ page }) => {
   const strawboar = await openPage({ page });
-  // Access serves this path in production; locally it is answered here.
-  await page.route("**/cdn-cgi/access/logout", (route) => route.fulfill({ body: "logged out" }));
+  await test.step("Access serves this path in production; locally it is answered here", async () => {
+    await page.route("**/cdn-cgi/access/logout", (route) => route.fulfill({ body: "logged out" }));
+  });
 
-  // The button of an open menu closes it instead of opening it again.
-  await strawboar.getMenuButton().click();
-  await expect(strawboar.getMenu()).toBeVisible();
-  await strawboar.getMenuButton().click();
-  await expect(strawboar.getMenu()).toBeHidden();
+  await test.step("the button of an open menu closes it instead of opening it again", async () => {
+    await strawboar.getMenuButton().click();
+    await expect(strawboar.getMenu()).toBeVisible();
+    await strawboar.getMenuButton().click();
+    await expect(strawboar.getMenu()).toBeHidden();
+  });
 
   await strawboar.getMenuButton().click();
   await strawboar.getMenuItem("Log out").click();
@@ -401,16 +417,15 @@ test("rejects changes from another site", async ({ playwright, baseURL }) => {
 });
 
 function shortDate(offsetDays: number): string {
-  const date = new Date(new Date(`${today()}T00:00:00Z`).getTime() + offsetDays * 86_400_000);
+  const date = new Date(new Date(`${todayInTokyoLikeTheWorker()}T00:00:00Z`).getTime() + offsetDays * 86_400_000);
   const [, month, day] = date.toISOString().slice(0, 10).split("-");
   return `${month}/${day}`;
 }
 
 function isoDate(offsetDays: number): string {
-  return new Date(new Date(`${today()}T00:00:00Z`).getTime() + offsetDays * 86_400_000).toISOString().slice(0, 10);
+  return new Date(new Date(`${todayInTokyoLikeTheWorker()}T00:00:00Z`).getTime() + offsetDays * 86_400_000).toISOString().slice(0, 10);
 }
 
-// `MM/dd` of the same day in the next month, or its last day.
 function nextMonthShortDate(iso: string): string {
   const [year, month, day] = iso.split("-").map(Number);
   const nextMonth = (month % 12) + 1;
@@ -429,13 +444,14 @@ test("keeps a monthly chore on its day", async ({ page }, testInfo) => {
   await expect(strawboar.getSoonRow(title)).toContainText("monthly ");
   await expect(strawboar.getSoonRow(title)).toContainText("never");
 
-  // Done early, it is due on the same day of the next month.
-  await strawboar.complete(title);
-  await strawboar.openLater();
-  await expect(strawboar.getLaterRow(title)).toContainText(nextMonthShortDate(firstDue));
-  await strawboar.undoFromToast();
-  await strawboar.openSoon();
-  await expect(strawboar.getSoonRow(title)).toBeVisible();
+  await test.step("done early, it is due on the same day of the next month", async () => {
+    await strawboar.complete(title);
+    await strawboar.openLater();
+    await expect(strawboar.getLaterRow(title)).toContainText(nextMonthShortDate(firstDue));
+    await strawboar.undoFromToast();
+    await strawboar.openSoon();
+    await expect(strawboar.getSoonRow(title)).toBeVisible();
+  });
 
   await strawboar.openChore(title);
   await expect(strawboar.getRepeatTab("Monthly")).toHaveAttribute("aria-selected", "true");
@@ -456,28 +472,30 @@ test("finishes a chore due once and brings it back", async ({ page }, testInfo) 
   await strawboar.openLater();
   await expect(strawboar.getLaterRow(title)).toContainText(shortDate(10));
 
-  // Its due date can be edited, as it does not follow completions.
-  await strawboar.openChore(title);
-  await expect(strawboar.getRepeatTab("Once")).toHaveAttribute("aria-selected", "true");
-  await expect(strawboar.getDueInput()).toHaveValue(isoDate(10));
-  await strawboar.getDueInput().fill(isoDate(2));
-  await strawboar.save();
-  await expect(strawboar.getEditor()).toBeHidden();
-  await strawboar.openSoon();
-  await expect(strawboar.getSoonRow(title)).toContainText("once");
-  await expect(strawboar.getSoonRow(title)).toContainText(`due ${shortDate(2)}`);
+  await test.step("its due date can be edited, as it does not follow completions", async () => {
+    await strawboar.openChore(title);
+    await expect(strawboar.getRepeatTab("Once")).toHaveAttribute("aria-selected", "true");
+    await expect(strawboar.getDueInput()).toHaveValue(isoDate(10));
+    await strawboar.getDueInput().fill(isoDate(2));
+    await strawboar.save();
+    await expect(strawboar.getEditor()).toBeHidden();
+    await strawboar.openSoon();
+    await expect(strawboar.getSoonRow(title)).toContainText("once");
+    await expect(strawboar.getSoonRow(title)).toContainText(`due ${shortDate(2)}`);
+  });
 
-  // Done, it is over instead of being due again.
-  await strawboar.complete(title);
-  await expect(strawboar.getUndoToast()).toContainText(`Done: ${title}`);
-  await expect(strawboar.getSoonRow(title)).toHaveCount(0);
-  await strawboar.reload();
-  await expect(strawboar.getToday()).not.toBeEmpty();
-  await expect(strawboar.getSoonRow(title)).toHaveCount(0);
-  await strawboar.openLater();
-  await expect(strawboar.getLaterRow(title)).toHaveCount(0);
-  await strawboar.openRecent();
-  await expect(strawboar.getRecentRow(title)).toBeVisible();
+  await test.step("done, it is over instead of being due again", async () => {
+    await strawboar.complete(title);
+    await expect(strawboar.getUndoToast()).toContainText(`Done: ${title}`);
+    await expect(strawboar.getSoonRow(title)).toHaveCount(0);
+    await strawboar.reload();
+    await expect(strawboar.getToday()).not.toBeEmpty();
+    await expect(strawboar.getSoonRow(title)).toHaveCount(0);
+    await strawboar.openLater();
+    await expect(strawboar.getLaterRow(title)).toHaveCount(0);
+    await strawboar.openRecent();
+    await expect(strawboar.getRecentRow(title)).toBeVisible();
+  });
 
   await strawboar.askUndoRecent(title);
   await expect(strawboar.getConfirmDialog()).toContainText(`done on ${shortDate(0)}`);
@@ -501,26 +519,28 @@ test("edits and archives a chore", async ({ page }, testInfo) => {
   await strawboar.openLater();
   await expect(strawboar.getLaterRow(title)).toContainText(shortDate(30));
 
-  // The due date follows the last completion, so a new interval applies right away.
-  await strawboar.openChore(title);
-  await expect(strawboar.getFirstDueInput()).toHaveCount(0);
-  await expect(strawboar.getDueInput()).toHaveCount(0);
-  await strawboar.getTitleInput().fill(renamed);
-  await strawboar.getIntervalInput().fill("20");
-  await expect(strawboar.getDescriptionInput()).toHaveValue("");
-  await strawboar.getDescriptionInput().fill(description);
-  await strawboar.save();
-  await expect(strawboar.getEditor()).toBeHidden();
-  await expect(strawboar.getLaterRow(renamed)).toContainText(shortDate(20));
+  await test.step("the due date follows the last completion, so a new interval applies right away", async () => {
+    await strawboar.openChore(title);
+    await expect(strawboar.getFirstDueInput()).toHaveCount(0);
+    await expect(strawboar.getDueInput()).toHaveCount(0);
+    await strawboar.getTitleInput().fill(renamed);
+    await strawboar.getIntervalInput().fill("20");
+    await expect(strawboar.getDescriptionInput()).toHaveValue("");
+    await strawboar.getDescriptionInput().fill(description);
+    await strawboar.save();
+    await expect(strawboar.getEditor()).toBeHidden();
+    await expect(strawboar.getLaterRow(renamed)).toContainText(shortDate(20));
+  });
 
   await strawboar.reload();
   await strawboar.openRecentChore(renamed);
   await expect(strawboar.getDescriptionInput()).toHaveValue(description);
-  // Undo so that the completion does not stay in the recent list.
-  await strawboar.undoLastDone();
-  await strawboar.close();
-  await strawboar.openSoon();
-  await expect(strawboar.getSoonRow(renamed)).toBeVisible();
+  await test.step("undo so that the completion does not stay in the recent list", async () => {
+    await strawboar.undoLastDone();
+    await strawboar.close();
+    await strawboar.openSoon();
+    await expect(strawboar.getSoonRow(renamed)).toBeVisible();
+  });
 
   await strawboar.openChore(renamed);
   await strawboar.cancelArchive();
@@ -547,7 +567,7 @@ test("fits in the first view without scrolling", async ({ page, request }, testI
     ["Clean the fridge", 30, 25],
     ["Wash the car", 30, 40],
   ] as const;
-  const base = new Date(`${today()}T00:00:00Z`).getTime();
+  const base = new Date(`${todayInTokyoLikeTheWorker()}T00:00:00Z`).getTime();
   for (const [name, interval, offset] of chores) {
     const next_due = new Date(base + offset * 86_400_000).toISOString().slice(0, 10);
     const response = await request.post("/api/chores", {

@@ -44,10 +44,7 @@ fn editor_content(
             maxlength=@core.MAX_DESCRIPTION_LENGTH,
             rows=3,
             placeholder="Notes such as the steps",
-            style=[
-              // Grows with the content up to a limit, then scrolls.
-              "max-height:12rem",
-            ],
+            style=["max-height:12rem"],
             on_input=store.edit_input((editor, description) => {
               ..editor,
               description,
@@ -222,10 +219,8 @@ fn label_picker(
         attrs=@html.Attrs::build()
           .role("group")
           .aria_labelledby("chore-labels-label"),
-        // Padded so that the ring of a label that is on is not cut off,
-        // with a negative margin to keep the labels aligned with the field.
         style=[
-          "display:flex;flex-wrap:wrap;gap:0.75rem;padding:4px;margin:-4px",
+          "display:flex;flex-wrap:wrap;gap:0.75rem", room_for_the_selected_ring_style,
         ],
         keyed(labels, label => "label-\{label.id}", label => {
           label_toggle(label, selected.contains(label.id), () => {

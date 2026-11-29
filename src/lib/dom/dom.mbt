@@ -1,5 +1,4 @@
 ///|
-/// A DOM node: an element or a text.
 #external
 pub type Node
 
@@ -70,9 +69,10 @@ pub extern "js" fn Node::value(self : Node) -> String =
   #| (node) => node.value
 
 ///|
-/// Sets the `value` only if it differs, so that the caret and the IME
-/// composition are kept while typing.
-pub extern "js" fn Node::set_value(self : Node, value : String) -> Unit =
+pub extern "js" fn Node::set_value_keeping_caret(
+  self : Node,
+  value : String,
+) -> Unit =
   #| (node, value) => { if (node.value !== value) node.value = value; }
 
 ///|
@@ -109,20 +109,17 @@ pub extern "js" fn Node::same(self : Node, other : Node) -> Bool =
   #| (node, other) => node === other
 
 ///|
-/// Sets the handler of the event `name`, replacing the previous one. The node
-/// listens to the event once, and calls the handler set last.
 pub extern "js" fn Node::set_handler(
   self : Node,
   name : String,
   handler : (Event) -> Unit,
 ) -> Unit =
   #| (node, name, handler) => {
-  #|   // Without a prototype, names like `constructor` or `__proto__` are plain keys.
-  #|   const handlers = (node.__handlers ??= Object.create(null));
-  #|   if (!Object.hasOwn(handlers, name)) {
-  #|     node.addEventListener(name, (event) => handlers[name]?.(event));
+  #|   const handlersWithoutPrototypeKeys = (node.__handlers ??= Object.create(null));
+  #|   if (!Object.hasOwn(handlersWithoutPrototypeKeys, name)) {
+  #|     node.addEventListener(name, (event) => handlersWithoutPrototypeKeys[name]?.(event));
   #|   }
-  #|   handlers[name] = handler;
+  #|   handlersWithoutPrototypeKeys[name] = handler;
   #| }
 
 ///|
@@ -183,7 +180,6 @@ pub extern "js" fn Node::is_open(self : Node) -> Bool =
   #| (node) => node.open
 
 ///|
-/// The key of a keyboard event, e.g. `ArrowDown`.
 pub extern "js" fn Event::key(self : Event) -> String =
   #| (event) => event.key
 
@@ -196,7 +192,5 @@ pub extern "js" fn Event::prevent_default(self : Event) -> Unit =
   #| (event) => event.preventDefault()
 
 ///|
-/// Runs `f` before the browser paints the next frame, after the current event
-/// and its default action (e.g. a click submitting a form).
 pub extern "js" fn request_animation_frame(f : () -> Unit) -> Unit =
   #| (f) => requestAnimationFrame(() => f())

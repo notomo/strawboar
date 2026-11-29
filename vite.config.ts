@@ -3,7 +3,6 @@ import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 
-// The Vite environment of the Worker, which the moonbit plugin reloads on changes.
 const workerEnvironment = "strawboar";
 
 export default defineConfig({
@@ -11,27 +10,16 @@ export default defineConfig({
   plugins: [
     moonbit(),
     cloudflare({
-      // Named explicitly, as the plugin otherwise names it `ssr`.
       viteEnvironment: { name: workerEnvironment },
-      // Each E2E project has its own local D1.
       persistState: { path: process.env.STRAWBOAR_STATE_DIR ?? ".cloudflare/state" },
     }),
   ],
 });
 
-// Outputs of `moon build`, relative to the root.
 const buildDir = "_build/js/release/build";
-/** The MoonBit app package, which index.html loads as /main.js. */
 const appModule = `${buildDir}/app/app.js`;
-/** The MoonBit server package that src/server/worker.js imports. */
 const serverModule = `/${buildDir}/server/server.js`;
 
-/**
- * Builds the MoonBit packages into _build, and rebuilds them and reloads the
- * page and the Worker on changes in dev.
- * The app package is served as /main.js. The server package is wrapped into a
- * function that returns its exports (see worker.js).
- */
 function moonbit(): Plugin {
   const build = () => execFileSync("moon", ["build", "--target", "js", "--release"], { stdio: "inherit" });
   let root = process.cwd();
@@ -41,7 +29,6 @@ function moonbit(): Plugin {
       if (!isPreview) {
         build();
       }
-      // The outputs change on every build, which the watcher below handles.
       return { server: { watch: { ignored: ["**/_build/**", "**/.mooncakes/**"] } } };
     },
     configResolved(config) {
@@ -75,7 +62,7 @@ function moonbit(): Plugin {
         try {
           build();
         } catch {
-          return; // moon has printed the errors.
+          return;
         }
         for (const environment of [server.environments.client, server.environments[workerEnvironment]]) {
           environment.moduleGraph.invalidateAll();

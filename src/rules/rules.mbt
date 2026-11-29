@@ -1,5 +1,3 @@
-// Logic of the rules in repository_test.mbt, kept apart from reading the files.
-
 ///|
 let module_prefix = "internal/strawboar/"
 
@@ -7,14 +5,12 @@ let module_prefix = "internal/strawboar/"
 pub let ffi = "extern \"js\""
 
 ///|
-/// The package (relative to `src/`) that a file under `src/` belongs to.
 fn package_of(path : String) -> String {
   let dir = path.rev_find("/").map(i => path[:i].to_owned()).unwrap_or("")
   dir.strip_prefix("src/").map(pkg => pkg.to_owned()).unwrap_or(dir)
 }
 
 ///|
-/// Packages of this module (relative to `src/`) imported in a `moon.pkg`.
 fn imports(moon_pkg : String) -> Array[String] {
   moon_pkg
   .split("\"")
@@ -23,7 +19,6 @@ fn imports(moon_pkg : String) -> Array[String] {
 }
 
 ///|
-/// Whether `pkg` uses JS FFI, directly or through the packages it imports.
 fn uses_ffi(
   pkg : String,
   deps~ : Map[String, Array[String]],
@@ -38,7 +33,6 @@ fn uses_ffi(
 }
 
 ///|
-/// The reason why `pkg` must not depend on `dep`.
 fn dependency_rule(pkg : String, dep : String, dep_uses_ffi~ : Bool) -> String? {
   match pkg {
     "core" if dep == "app" || dep == "server" || dep_uses_ffi =>
@@ -58,9 +52,6 @@ fn dependency_rule(pkg : String, dep : String, dep_uses_ffi~ : Bool) -> String? 
 }
 
 ///|
-/// Dependencies that break `dependency_rule`, as `pkg -> dep: reason`.
-/// `deps` maps each package to the packages it imports, and `ffi_packages`
-/// are the packages that contain JS FFI themselves.
 pub fn dependency_violations(
   deps : Map[String, Array[String]],
   ffi_packages~ : Set[String],
@@ -80,8 +71,6 @@ pub fn dependency_violations(
 }
 
 ///|
-/// Code points of Japanese characters: CJK symbols, kana, kanji and full-width
-/// forms.
 pub let japanese_ranges : Array[(Int32, Int32)] = [
   (0x3000, 0x30FF),
   (0x3400, 0x9FFF),
@@ -146,6 +135,19 @@ pub fn is_comment_exempt(path : String) -> Bool {
 }
 
 ///|
+fn has_trailing_comment(line : String) -> Bool {
+  line
+  .split("\"")
+  .to_array()
+  .mapi((i, part) => (i, part.to_owned()))
+  .iter()
+  .any(entry => {
+    let (i, part) = entry
+    i % 2 == 0 && (part.contains(" // ") || part.has_suffix(" //"))
+  })
+}
+
+///|
 pub fn comment_lines(path : String, text : String) -> Int32 {
   let syntax = comment_syntaxes
     .iter()
@@ -165,7 +167,12 @@ pub fn comment_lines(path : String, text : String) -> Int32 {
         (Slashes, false) if line.has_prefix("///|") => (false, false)
         (Slashes, false) if line.has_prefix("/*") =>
           (true, !line.contains("*/"))
-        (Slashes, false) => (line.has_prefix("//"), false)
+        (Slashes, false) =>
+          (
+            line.has_prefix("//") ||
+            (!line.has_prefix("#|") && has_trailing_comment(line)),
+            false,
+          )
         (Markup, false) if line.has_prefix("<!--") =>
           (true, !line.contains("-->"))
         (Markup, false) => (false, false)
@@ -183,29 +190,11 @@ pub fn comment_lines(path : String, text : String) -> Int32 {
 }
 
 ///|
-pub fn comment_violations(
-  counts : Array[(String, Int32)],
-  limits : Array[(String, Int32)],
-) -> Array[String] {
-  let limit_of = Map::from_array(limits)
-  let changed = counts.filter_map(entry => {
-    let (path, count) = entry
-    match limit_of.get(path).unwrap_or(0) {
-      limit if count > limit =>
-        Some("\{path}: \{count} comment lines, more than \{limit}")
-      limit if count < limit =>
-        Some(
-          "\{path}: \{count} comment lines, so lower its limit from \{limit}",
-        )
-      _ => None
+pub fn comment_violations(counts : Array[(String, Int32)]) -> Array[String] {
+  counts.filter_map(entry => {
+    match entry {
+      (_, 0) => None
+      (path, count) => Some("\{path}: \{count} comment lines")
     }
   })
-  let counted = Set::from_array(counts.map(entry => entry.0))
-  let stale = limits.filter_map(entry => {
-    match counted.contains(entry.0) {
-      true => None
-      false => Some("\{entry.0}: not counted any more, so remove its limit")
-    }
-  })
-  changed + stale
 }

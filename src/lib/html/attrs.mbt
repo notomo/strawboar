@@ -21,7 +21,6 @@ fn Attrs::attr(self : Attrs, name : String, value : String) -> Attrs {
 }
 
 ///|
-/// Sets a boolean attribute, which is present only if `value`.
 fn Attrs::flag(self : Attrs, name : String, value : Bool) -> Attrs {
   if value {
     self.attr(name, "")

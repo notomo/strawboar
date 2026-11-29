@@ -15,7 +15,6 @@ enum RepeatKind {
 }
 
 ///|
-/// Form state of the editor panel. `id` is `None` for a new chore.
 #derive(Eq)
 struct Editor {
   id : Int32?
@@ -24,27 +23,21 @@ struct Editor {
   repeat : RepeatKind
   interval : String
   months : String
-  /// Day of the month. A new chore uses the day of `next_due` instead.
   day : String
-  /// Of a monthly chore or one due once.
   lead_days : String
-  /// The first due date of a new chore, or the due date of one due once.
   next_due : String
-  /// Selected label ids.
-  labels : Array[Int32]
+  labels : Array[@core.LabelId]
   error : String
 }
 
 ///|
 #derive(Eq)
 struct Transfer {
-  /// Chore definitions as JSON, prefilled with the current ones.
   text : String
   error : String
 }
 
 ///|
-/// Form state of the labels panel. `id` is `None` for a new label.
 #derive(Eq)
 struct LabelForm {
   id : Int32?
@@ -70,14 +63,10 @@ enum Tab {
 }
 
 ///|
-/// An action that asks for confirmation first. All but `ConfirmLogout` and
-/// `ConfirmUndoDone` act on what the panel shows.
 #derive(Eq)
 enum Confirm {
   ConfirmArchive
   ConfirmUndo
-  /// Undoes the completion of this id, of a chore that was due once: it is
-  /// archived, so it cannot be opened in the panel.
   ConfirmUndoDone(Int32)
   ConfirmDeleteLabel
   ConfirmLogout
@@ -95,18 +84,14 @@ struct Undo {
 struct Model {
   load : Load
   today : @core.Date?
-  /// Sorted by name.
   labels : Array[@core.Label]
   chores : Array[@core.Chore]
   recent : Array[@core.RecentDone]
   panel : Panel?
-  /// Whether the panel is shown. Drives the backdrop that closes it.
   panel_open : Bool
-  /// Only chores with this label are shown when set.
   label_filter : Int32?
   tab : Tab
   undo : Undo?
-  /// Chores whose completion is being sent, so that it is not sent twice.
   completing : Array[Int32]
   confirm : Confirm?
   notice : String
@@ -170,11 +155,10 @@ fn Editor::input(
     next_due,
     labels: self.labels,
   }
-  input.validate(labels, chores~, id?=self.id)
+  input.validate(labels, chores~, editing_id?=self.id)
 }
 
 ///|
-/// A form for a new label, with a color no label has yet if any.
 fn new_label_form(labels : Array[@core.Label]) -> LabelForm {
   let color = @core.label_colors
     .iter()
@@ -252,7 +236,6 @@ fn Model::label_error(self : Model, id : Int32?, error : String) -> Model {
 }
 
 ///|
-/// Clears the label filter when the label is deleted.
 fn Model::keep_valid_filter(self : Model) -> Model {
   match self.label_filter {
     Some(id) if !self.labels.iter().any(l => l.id == id) =>
@@ -262,7 +245,6 @@ fn Model::keep_valid_filter(self : Model) -> Model {
 }
 
 ///|
-/// The latest completion of the chore being edited, which can be undone.
 fn Model::latest_done(self : Model) -> @core.RecentDone? {
   match self.editor() {
     Some({ id: Some(id), .. }) =>
@@ -272,7 +254,6 @@ fn Model::latest_done(self : Model) -> @core.RecentDone? {
 }
 
 ///|
-/// The chore being edited in the open panel, if any.
 fn Model::selected_id(self : Model) -> Int32? {
   match (self.panel_open, self.editor()) {
     (true, Some({ id, .. })) => id

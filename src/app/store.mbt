@@ -14,7 +14,6 @@ fn Store::model(self : Store) -> Model {
 }
 
 ///|
-/// Changes the model, and then opens or closes the panel to follow it.
 fn Store::update(self : Store, f : (Model) -> Model) -> Unit {
   self.app.update(f)
   self.app.after_render(() => {
@@ -71,7 +70,6 @@ fn Store::undo_completion(self : Store, completion_id : Int32) -> Unit {
   call(() => undo_completion(completion_id), result => {
     match result {
       Ok(chore) => self.update(model => model.undone(chore))
-      // The completion was removed from `recent` optimistically, so reload it.
       Err(_) => {
         self.update(model => { ..model, notice: "Failed to undo.", })
         self.reload()

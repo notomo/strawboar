@@ -2,8 +2,6 @@
 let chore_columns = "id, title, description, interval_days, monthly_months, monthly_day, monthly_lead_days, once_lead_days, next_due, last_done, labels"
 
 ///|
-/// `labels` is stored as a JSON text column of label ids, a monthly chore
-/// has the `monthly_*` columns set, and one due once `once_lead_days`.
 fn decode_chore(row : Json) -> @core.Chore raise ApiError {
   guard row is Object(fields) && fields.get("labels") is Some(String(labels)) else {
     raise InternalError("invalid chore row: labels")
@@ -51,8 +49,6 @@ fn labels_param(labels : Array[Int32]) -> @cloudflare.D1Param {
 }
 
 ///|
-/// Parameters of `interval_days, monthly_months, monthly_day,
-/// monthly_lead_days, once_lead_days`.
 fn repeat_params(repeat : @core.Repeat) -> Array[@cloudflare.D1Param] {
   match repeat {
     AfterDone(days) => [Integer(days), Null, Null, Null, Null]
@@ -147,8 +143,6 @@ fn update_chore_statement(
 }
 
 ///|
-/// Applies an import. Labels are saved first, because chores refer to their
-/// ids; each step runs in a single transaction.
 async fn import_definitions(
   db : @cloudflare.D1Database,
   plan : @core.ImportPlan,
@@ -208,9 +202,6 @@ async fn archive_chore(db : @cloudflare.D1Database, id : Int32) -> Unit {
 }
 
 ///|
-/// Raises `Conflict` when the chore was completed or edited after it was read,
-/// e.g. by a second press of the button, so that it is not completed twice.
-/// A chore due once is archived, as it is over (see `@core.Repeat::is_once`).
 async fn complete_chore(
   db : @cloudflare.D1Database,
   id : Int32,
@@ -218,7 +209,6 @@ async fn complete_chore(
 ) -> @core.Completed {
   let before = find_chore(db, id)
   let after = before.complete(today)
-  // Both statements see the chore as read, because the insert does not change it.
   let unchanged = "id = ? AND next_due = ? AND archived = 0"
   let unchanged_params : Array[@cloudflare.D1Param] = [
     Integer(id),
@@ -267,11 +257,6 @@ async fn complete_chore(
 }
 
 ///|
-/// Deletes the completion and restores the chore to the state before it.
-/// Only the latest completion of a chore can be undone (see `@core.RecentDone::can_undo`),
-/// and `Conflict` is raised if another one is added meanwhile. A chore due
-/// once was archived by the completion, so it is unarchived, unless its title
-/// was taken by another chore since.
 async fn undo_completion(
   db : @cloudflare.D1Database,
   completion_id : Int32,
@@ -301,8 +286,6 @@ async fn undo_completion(
   guard latest_id.to_int() == completion_id else {
     raise BadRequest("Only the latest completion of a chore can be undone.")
   }
-  // Checked again in the batch, because the chore may be completed after the
-  // read. Both statements see the same completions, as the update does not change them.
   let latest = "(SELECT MAX(id) FROM completions WHERE chore_id = ?) = ?"
   let latest_params : Array[@cloudflare.D1Param] = [
     Integer(chore_id.to_int()),
@@ -363,7 +346,6 @@ async fn list_recent_done(
 }
 
 ///|
-/// `once` is whether the chore has `once_lead_days`.
 fn decode_recent_done(row : Json) -> @core.RecentDone raise ApiError {
   guard row is Object(fields) else {
     raise InternalError("invalid completion row")
@@ -378,8 +360,6 @@ fn decode_recent_done(row : Json) -> @core.RecentDone raise ApiError {
 }
 
 ///|
-/// Deletes the completions done before `before` and returns how many. Those
-/// of chores due once are kept (see `@core.COMPLETION_RETENTION_DAYS`).
 async fn delete_completions_before(
   db : @cloudflare.D1Database,
   before : @core.Date,
@@ -457,7 +437,6 @@ async fn update_label(
 }
 
 ///|
-/// Deletes the label and removes it from every chore, archived ones included.
 async fn delete_label(db : @cloudflare.D1Database, id : Int32) -> Unit {
   let results = db.batch([
     db

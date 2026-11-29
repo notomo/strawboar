@@ -40,7 +40,6 @@ async fn authenticate(
   request : @web.Request,
   env : @cloudflare.Env,
 ) -> @cloudflare.AccessIdentity raise @cloudflare.AccessError {
-  // Only for local builds (see `cloudflare.config.ts`): `.dev.vars` is never deployed.
   let bypass_email = env.string_var("DEV_AUTH_BYPASS_EMAIL")
   if bypass_email != "" && is_local(request.hostname()) {
     return { email: bypass_email, }
@@ -50,7 +49,6 @@ async fn authenticate(
     audience: env.string_var("ACCESS_AUD"),
   }
   let identity = @cloudflare.verify_access(request, config, @web.now_seconds())
-  // Checked besides the Access policy, in case it lets in more people.
   guard is_allowed_email(identity.email, env.string_var("ALLOWED_EMAILS")) else {
     raise @cloudflare.AccessError("email not allowed: \{identity.email}")
   }
@@ -65,10 +63,6 @@ fn is_allowed_email(email : String, allowed : String) -> Bool {
 }
 
 ///|
-/// Whether a request may change data, against cross-site request forgery: a
-/// form of another site can send a simple request, e.g. `text/plain` without
-/// a preflight. `Sec-Fetch-Site` is required, or `Origin` if it is missing
-/// (`fetch_site` and `origin` are empty when the header is absent).
 fn is_same_origin(
   http_method~ : String,
   fetch_site~ : String,
@@ -88,7 +82,6 @@ fn is_local(hostname : String) -> Bool {
 }
 
 ///|
-/// API responses depend on the user's data, so they are never cached.
 fn no_store() -> Map[String, String] {
   { "cache-control": "no-store" }
 }

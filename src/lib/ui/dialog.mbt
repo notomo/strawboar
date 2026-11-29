@@ -1,6 +1,4 @@
 ///|
-/// A panel on the right edge of the viewport with a close button.
-/// Open it with `show_dialog(id, modal=false)` to keep the page usable.
 pub fn sheet(
   id~ : String,
   closedby~ : String,
@@ -34,8 +32,6 @@ pub fn sheet(
 }
 
 ///|
-/// A modal dialog that asks before an action. Put its buttons in a
-/// `<form method="dialog">`, so that each of them closes it.
 pub fn[C : @html.IsChildren] alert_dialog(
   id~ : String,
   closedby~ : String = "closerequest",
@@ -79,7 +75,6 @@ pub fn dialog_footer(children : Array[@html.Html]) -> @html.Html {
 }
 
 ///|
-/// Closes the dialog without its action. It has the focus when the dialog opens.
 pub fn dialog_cancel(text : String) -> @html.Html {
   button(
     variant=Outline,
@@ -95,7 +90,6 @@ fn dialog_by_id(id : String) -> @dom.Node? {
 }
 
 ///|
-/// Opens the dialog `id`. A dialog that is not modal leaves the page usable.
 pub fn show_dialog(id : String, modal~ : Bool) -> Unit {
   if dialog_by_id(id) is Some(dialog) {
     dialog.show_dialog(modal)
@@ -110,7 +104,6 @@ pub fn close_dialog(id : String) -> Unit {
 }
 
 ///|
-/// Opens or closes the dialog `id` so that it is open only if `open`.
 pub fn sync_dialog(id : String, open~ : Bool, modal~ : Bool) -> Unit {
   match (dialog_by_id(id), open) {
     (Some(dialog), true) if !dialog.is_open() => dialog.show_dialog(modal)

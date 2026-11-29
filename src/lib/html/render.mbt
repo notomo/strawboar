@@ -1,8 +1,3 @@
-// Renders `Html` to the DOM, and updates the DOM by the differences from the
-// previous `Html`. A node is reused for the child with the same key (or the same
-// position and tag if it has no key), and stays where it is unless its order
-// changes, so that open dialogs, popovers and focus are kept.
-
 ///|
 priv enum Rendered {
   RenderedText(@dom.Node)
@@ -17,11 +12,6 @@ fn Rendered::node(self : Rendered) -> @dom.Node {
 }
 
 ///|
-/// The children with the fragments replaced by their contents, each with the
-/// key that identifies it among its siblings: its own key if it has one, or
-/// its position as written and its tag. A position counts children that render
-/// nothing (`nothing` and empty fragments) too, so that a child that comes and
-/// goes does not shift the ones after it.
 fn keyed_children(
   children : Array[Html],
   prefix : String,
@@ -52,7 +42,7 @@ fn create(html : Html) -> Rendered {
       })
       children.each(child => node.append_child(child.1.node()))
       if element.value is Some(value) {
-        node.set_value(value)
+        node.set_value_keeping_caret(value)
       }
       RenderedElement(node, element, children)
     }
@@ -80,7 +70,7 @@ fn update(old : Rendered, html : Html) -> Rendered? {
         keyed_children(new.children, ""),
       )
       if new.value is Some(value) {
-        node.set_value(value)
+        node.set_value_keeping_caret(value)
       }
       Some(RenderedElement(node, new, children))
     }
@@ -105,8 +95,6 @@ fn update_attrs(
 }
 
 ///|
-/// Updates the children of `parent` from `old` to `new`, both keyed by
-/// `keyed_children`.
 fn update_children(
   parent : @dom.Node,
   old : Array[(String, Rendered)],
@@ -124,7 +112,6 @@ fn update_children(
       None => (key, create(html))
     }
   })
-  // Removed first, so that the children kept in order are not moved.
   unused.each((_, child) => child.node().remove())
   rendered.eachi((i, child) => {
     let node = child.1.node()
@@ -138,7 +125,6 @@ fn update_children(
 }
 
 ///|
-/// The model of a view, rendered into an element after each change.
 pub struct App[M] {
   priv root : @dom.Node
   priv mut model : M
@@ -149,7 +135,6 @@ pub struct App[M] {
 }
 
 ///|
-/// An app of `model` in the element `id`, rendered once `mount` gives it a view.
 pub fn[M] App::new(id : String, model : M) -> App[M] {
   guard @dom.element_by_id(id) is Some(root) else {
     abort("no element to mount the app: #\{id}")
@@ -159,7 +144,6 @@ pub fn[M] App::new(id : String, model : M) -> App[M] {
 }
 
 ///|
-/// Renders the model with `view`, now and after each change.
 pub fn[M] App::mount(self : App[M], view : (M) -> Html) -> Unit {
   self.view = Some(view)
   self.render()
@@ -171,15 +155,12 @@ pub fn[M] App::model(self : App[M]) -> M {
 }
 
 ///|
-/// Changes the model. The view is rendered once for the changes made before
-/// the next frame.
 pub fn[M] App::update(self : App[M], f : (M) -> M) -> Unit {
   self.model = f(self.model)
   self.schedule()
 }
 
 ///|
-/// Runs `f` after the next render, e.g. to open a dialog that it renders.
 pub fn[M] App::after_render(self : App[M], f : () -> Unit) -> Unit {
   self.effects.push(f)
   self.schedule()
@@ -189,8 +170,6 @@ pub fn[M] App::after_render(self : App[M], f : () -> Unit) -> Unit {
 fn[M] App::schedule(self : App[M]) -> Unit {
   if !self.scheduled {
     self.scheduled = true
-    // Not in a microtask: rendering in the middle of an event could remove the
-    // element whose default action is still to come, e.g. a submit button.
     @dom.request_animation_frame(() => self.render())
   }
 }

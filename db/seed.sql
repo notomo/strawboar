@@ -1,5 +1,3 @@
--- Test data for the local D1 (`node --run db:seed:local`). It deletes everything first.
--- Dates are relative to today in Asia/Tokyo so that every section has some chores.
 DELETE FROM completions;
 DELETE FROM chores;
 DELETE FROM labels;
@@ -11,8 +9,6 @@ INSERT INTO labels (id, name, color) VALUES
   (3, 'Money', 'green'),
   (4, 'Outdoor', 'blue');
 
--- Soon: due today, overdue, in the last 20% of the interval and a monthly one.
--- Later: done recently, far from due, never done and a monthly one.
 INSERT INTO chores (id, title, description, interval_days, monthly_months, monthly_day, monthly_lead_days, next_due, last_done, labels) VALUES
   (1, 'Water the plants', '', 3, NULL, NULL, NULL,
     date('now', '+9 hours'), date('now', '+9 hours', '-3 days'), '[4]'),
@@ -33,7 +29,6 @@ Wipe the floor', 7, NULL, NULL, NULL,
   (8, 'Pay the credit card', '', 30, 1, CAST(strftime('%d', 'now', '+9 hours', '+20 days') AS INTEGER), 3,
     date('now', '+9 hours', '+20 days'), NULL, '[3]');
 
--- More chores so that each tab has to scroll.
 INSERT INTO chores (id, title, interval_days, next_due, last_done, labels) VALUES
   (10, 'Wipe the stove', 7, date('now', '+9 hours', '-1 days'), date('now', '+9 hours', '-8 days'), '[1]'),
   (11, 'Descale the kettle', 30, date('now', '+9 hours', '-5 days'), date('now', '+9 hours', '-35 days'), '[1]'),
@@ -63,13 +58,11 @@ INSERT INTO chores (id, title, interval_days, next_due, last_done, labels) VALUE
 INSERT INTO chores (id, title, interval_days, next_due, archived) VALUES
   (9, 'Archived chore', 7, date('now', '+9 hours'), 1);
 
--- Chores due once: a soon one, a later one and a done one, which is archived.
 INSERT INTO chores (id, title, interval_days, once_lead_days, next_due, last_done, archived, labels) VALUES
   (34, 'Renew the passport', 1, 14, date('now', '+9 hours', '+6 days'), NULL, 0, '[]'),
   (35, 'Book the car inspection', 1, 7, date('now', '+9 hours', '+30 days'), NULL, 0, '[4]'),
   (36, 'File the tax return', 1, 7, date('now', '+9 hours', '+3 days'), date('now', '+9 hours', '-1 days'), 1, '[3]');
 
--- Done: completions of the last 7 days. The latest of each chore can be undone.
 INSERT INTO completions (chore_id, done_on, previous_next_due, previous_last_done) VALUES
   (1, date('now', '+9 hours', '-6 days'), date('now', '+9 hours', '-5 days'), date('now', '+9 hours', '-8 days')),
   (1, date('now', '+9 hours', '-3 days'), date('now', '+9 hours', '-3 days'), date('now', '+9 hours', '-6 days')),

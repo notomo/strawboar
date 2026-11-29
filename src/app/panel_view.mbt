@@ -2,14 +2,14 @@
 let panel_width = "24rem"
 
 ///|
+let ios_safari_dispatches_taps_with_it = "cursor:pointer"
+
+///|
 fn field_view(id : String, label : String, input : Html) -> Html {
   @ui.field([@ui.field_label(for_=id, label), input])
 }
 
 ///|
-/// Closes the panel when tapping outside of it. The native `closedby` light
-/// dismiss is not supported by every browser (e.g. on tablets), so it is disabled.
-/// `cursor:pointer` makes iOS Safari dispatch taps on this plain element.
 fn backdrop_view(panel_open : Bool, store : Store) -> Html {
   if !panel_open {
     return @html.nothing
@@ -17,7 +17,7 @@ fn backdrop_view(panel_open : Bool, store : Store) -> Html {
   div(
     id="editor-backdrop",
     style=[
-      "position:fixed;inset:0;z-index:10;background:rgb(0 0 0 / 0.4);cursor:pointer",
+      "position:fixed;inset:0;z-index:10;background:rgb(0 0 0 / 0.4)", ios_safari_dispatches_taps_with_it,
     ],
     on_click=() => store.update(Model::close_panel),
     "",

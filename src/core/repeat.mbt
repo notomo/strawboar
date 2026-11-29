@@ -1,12 +1,8 @@
 ///|
-/// A chore due on a fixed day of the month, e.g. paying the rent.
 #derive(Eq, ToJson, FromJson)
 pub(all) struct Monthly {
-  /// Due every `months` months.
   months : Int32
-  /// Day of the month. A day the month does not have means its last day.
   day : Int32
-  /// The chore is `Soon` from this many days before it is due.
   lead_days : Int32
 }
 
@@ -22,12 +18,8 @@ pub extend Monthly with @json.FromJson::{from_json}
 ///|
 #derive(Eq)
 pub(all) enum Repeat {
-  /// Due this many days after it was done.
   AfterDone(Int32)
-  /// Due on a fixed day, whenever it was done.
   Monthly(Monthly)
-  /// Due only once, on the due date of the chore, and finished when done.
-  /// The chore is `Soon` from this many days before it is due.
   Once(lead_days~ : Int32)
 }
 
@@ -47,14 +39,11 @@ pub fn Repeat::approx_days(self : Repeat) -> Int32 {
 }
 
 ///|
-/// Whether a chore is over once done, instead of being due again. The Worker
-/// archives it then, and unarchives it when the completion is undone.
 pub fn Repeat::is_once(self : Repeat) -> Bool {
   self is Once(..)
 }
 
 ///|
-/// The due date in the month of `date` for a monthly chore, otherwise `date`.
 pub fn Repeat::align(self : Repeat, date : Date) -> Date {
   match self {
     AfterDone(_) | Once(..) => date
@@ -63,7 +52,6 @@ pub fn Repeat::align(self : Repeat, date : Date) -> Date {
 }
 
 ///|
-/// The field of a chore JSON object: `interval_days`, `monthly` or `once`.
 fn Repeat::json_field(self : Repeat) -> (String, Json) {
   match self {
     AfterDone(days) => ("interval_days", Json(days))
@@ -73,8 +61,6 @@ fn Repeat::json_field(self : Repeat) -> (String, Json) {
 }
 
 ///|
-/// Reads the repeat of a chore JSON object. `monthly` takes precedence, then
-/// `once`.
 fn Repeat::read_json(
   json : Json,
   path : @json.JsonPath,

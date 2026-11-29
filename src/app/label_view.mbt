@@ -1,5 +1,4 @@
 ///|
-/// CSS color of a label color, readable on the dark theme.
 fn color_value(color : @core.LabelColor) -> String {
   match color {
     Red => "#f87171"
@@ -14,21 +13,21 @@ fn color_value(color : @core.LabelColor) -> String {
 }
 
 ///|
-/// The look of a label, shared by every place that shows one,
-/// so that a label looks the same as the badge on the rows.
 fn label_chip_style(color : @core.LabelColor) -> String {
   let color = color_value(color)
-  // Hex alpha suffixes: 0x26 = 15%, 0x66 = 40%.
-  "color:\{color};background:\{color}26;border-color:\{color}66"
+  let alpha_15_percent = "26"
+  let alpha_40_percent = "66"
+  "color:\{color};background:\{color}\{alpha_15_percent};border-color:\{color}\{alpha_40_percent}"
 }
 
 ///|
-/// A ring around a selected label or color, used by every place where
-/// labels are picked or toggled.
 fn selected_ring_style(color : @core.LabelColor) -> String {
   let color = color_value(color)
   "box-shadow:0 0 0 2px var(--ui-background),0 0 0 4px \{color}"
 }
+
+///|
+let room_for_the_selected_ring_style = "padding:4px;margin:-4px"
 
 ///|
 fn label_badge(label : @core.Label) -> Html {
@@ -40,8 +39,6 @@ fn label_badge(label : @core.Label) -> Html {
 }
 
 ///|
-/// A label that can be turned on and off, used by the chore panel.
-/// A label that is on has the ring, like the active one of the label filter.
 fn label_toggle(
   label : @core.Label,
   pressed : Bool,

@@ -1,8 +1,4 @@
-// Elements with the attributes and events this app uses, as optional
-// arguments. `attrs` adds the others, by the helpers of `Attrs` with fixed names.
-
 ///|
-/// The attributes shared by every element, applied after `attrs`.
 fn common(
   attrs : Attrs?,
   id : String?,
@@ -52,7 +48,6 @@ fn Attrs::on_click(self : Attrs, handler : (() -> Unit)?) -> Attrs {
 }
 
 ///|
-/// Reads the value of the input or the text area on each change.
 fn Attrs::on_input(self : Attrs, handler : ((String) -> Unit)?) -> Attrs {
   match handler {
     Some(f) => self.on("input", event => f(event.target().value()))
@@ -153,8 +148,6 @@ pub fn[C : IsChildren] button(
 }
 
 ///|
-/// A form. `on_submit` replaces the default submission, which a form without
-/// it keeps, e.g. `method="dialog"` closing its dialog.
 pub fn[C : IsChildren] form(
   style~ : Array[String] = [],
   id? : String,
@@ -262,7 +255,6 @@ pub fn textarea(
 }
 
 ///|
-/// A `<dialog>`. `on_close` runs whenever it closes, e.g. by Escape.
 pub fn[C : IsChildren] dialog(
   style~ : Array[String] = [],
   id? : String,

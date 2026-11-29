@@ -33,8 +33,8 @@ test "add_days and days_until across month and year boundaries" {
 
 ///|
 test "from_unix_seconds uses the given offset" {
-  // 2026-09-23T15:00:00Z is 2026-09-24T00:00:00+09:00
-  let seconds = 1790175600.0
+  let utc_2026_09_23_15_00 = 1790175600.0
+  let seconds = utc_2026_09_23_15_00
   inspect(
     @core.Date::from_unix_seconds(seconds, offset_minutes=540),
     content="2026-09-24",

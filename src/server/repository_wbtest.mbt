@@ -20,7 +20,10 @@ test "decode_chore" {
       #|{"id":1,"title":"Bath","description":"","interval_days":7,"next_due":"2026-10-01","last_done":null,"labels":[2,1]}
     ),
   )
-  // A monthly chore has the `monthly_*` columns, and `interval_days` is approximate.
+}
+
+///|
+test "decode_chore reads a monthly chore from the monthly_* columns, with an approximate interval_days" {
   inspect(
     decode(
       (
@@ -31,7 +34,10 @@ test "decode_chore" {
       #|{"id":2,"title":"Rent","description":"Transfer.","monthly":{"months":1,"day":27,"lead_days":21},"next_due":"2026-10-27","last_done":"2026-09-27","labels":[]}
     ),
   )
-  // A chore due once has `once_lead_days`.
+}
+
+///|
+test "decode_chore reads a chore due once from once_lead_days" {
   inspect(
     decode(
       (

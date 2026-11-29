@@ -1,9 +1,6 @@
 ///|
-/// Cloudflare Access application settings used to verify its JWT.
 pub(all) struct AccessConfig {
-  /// e.g. `example.cloudflareaccess.com`
   team_domain : String
-  /// Application Audience (AUD) tag
   audience : String
 }
 
@@ -26,8 +23,7 @@ priv struct Token {
 }
 
 ///|
-/// Allowed clock skew in seconds.
-let leeway : Double = 60
+let clock_skew_seconds : Double = 60
 
 ///|
 fn parse_token(token : String) -> Token raise AccessError {
@@ -77,11 +73,12 @@ fn validate_claims(
     _ => false
   }
   guard audience_matched else { raise AccessError("invalid audience") }
-  guard claims is { "exp": Number(exp, ..), .. } && now < exp + leeway else {
+  guard claims is { "exp": Number(exp, ..), .. } &&
+    now < exp + clock_skew_seconds else {
     raise AccessError("token expired")
   }
   match claims {
-    { "nbf": Number(nbf, ..), .. } if now + leeway < nbf =>
+    { "nbf": Number(nbf, ..), .. } if now + clock_skew_seconds < nbf =>
       raise AccessError("token not yet valid")
     _ => ()
   }
@@ -125,6 +122,14 @@ fn KeySet::find(self : KeySet, kid : String) -> Json? {
 }
 
 ///|
+async fn refetch_as_the_key_may_have_been_rotated(
+  config : AccessConfig,
+  now : Double,
+) -> KeySet {
+  fetch_key_set(config, now)
+}
+
+///|
 async fn find_key(config : AccessConfig, kid : String, now : Double) -> Json? {
   let cached = match key_set_cache.val {
     Some(key_set) if now - key_set.fetched_at < key_set_ttl => key_set.find(kid)
@@ -132,14 +137,11 @@ async fn find_key(config : AccessConfig, kid : String, now : Double) -> Json? {
   }
   match cached {
     Some(_) => cached
-    // The key may have been rotated, so refetch once.
-    None => fetch_key_set(config, now).find(kid)
+    None => refetch_as_the_key_may_have_been_rotated(config, now).find(kid)
   }
 }
 
 ///|
-/// Verifies the Cloudflare Access JWT sent with the request
-/// (`Cf-Access-Jwt-Assertion` header).
 pub async fn verify_access(
   request : @web.Request,
   config : AccessConfig,

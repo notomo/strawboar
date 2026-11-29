@@ -1,5 +1,3 @@
-// The top-level code of the MoonBit module generates a random hash seed, which Workers disallow
-// in global scope, so vite.config.ts wraps the module into a function that runs on the first request.
 import load from "../../_build/js/release/build/server/server.js";
 
 let handler;

@@ -1,16 +1,13 @@
 ///|
-/// A chore, recurring or due once. See `Repeat` for when it is due again.
 #derive(Eq)
 pub(all) struct Chore {
   id : Int32
   title : String
-  /// Free notes such as the steps, possibly multiple lines. Empty if none.
   description : String
   repeat : Repeat
   next_due : Date
   last_done : Date?
-  /// Label ids.
-  labels : Array[Int32]
+  labels : Array[LabelId]
 }
 
 ///|

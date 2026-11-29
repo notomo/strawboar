@@ -1,14 +1,13 @@
 import { expect, type Page } from "@playwright/test";
 
-// `failFirstLoad` makes the first `GET /api/chores` fail, like when the Access session has expired.
 export async function openPage({ page, failFirstLoad = false }: { page: Page; failFirstLoad?: boolean }) {
   if (failFirstLoad) {
     await page.route("**/api/chores", (route) => route.abort(), { times: 1 });
   }
-  // Skip the transitions of panels and dialogs, which every action would wait for. Kept after reload.
   await page.addInitScript(() => {
     document.addEventListener("DOMContentLoaded", () => {
-      const style = document.createElement("style");
+      const transitionsThatEveryActionWouldWaitFor = document.createElement("style");
+      const style = transitionsThatEveryActionWouldWaitFor;
       style.textContent =
         "*, *::before, *::after, ::backdrop { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0s !important; }";
       document.head.append(style);
@@ -122,8 +121,7 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await strawboarPage.getTitleInput().fill(title);
       await strawboarPage.getRepeatTab("Monthly").click();
       await strawboarPage.getMonthsInput().fill("1");
-      // A new chore is due on the day of its first due date.
-      await expect(strawboarPage.getDayInput()).toHaveCount(0);
+      await expect(strawboarPage.getDayInput(), "a new chore is due on the day of its first due date").toHaveCount(0);
       await strawboarPage.getLeadDaysInput().fill(leadDays);
       await strawboarPage.getFirstDueInput().fill(firstDue);
       await strawboarPage.getSaveButton().click();
@@ -155,12 +153,14 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await expect(strawboarPage.getLabelListButton(name)).toBeVisible();
     },
 
-    // Waits for the form to switch so that typing right after it is not overwritten by the re-render.
     selectLabel: async (name: string) => {
       const button = strawboarPage.getLabelListButton(name);
       const current = await button.getAttribute("aria-current");
       await button.click();
-      await expect(button).toHaveAttribute("aria-current", current === "true" ? "false" : "true");
+      await expect(
+        button,
+        "the form has switched, so that typing right after it is not overwritten by the re-render",
+      ).toHaveAttribute("aria-current", current === "true" ? "false" : "true");
     },
 
     deleteLabel: async () => {
@@ -211,7 +211,6 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await expect(confirmDialog).toBeHidden();
     },
 
-    // Asks to undo the completion of a chore that was due once, from its row in Done.
     askUndoRecent: async (title: string) => {
       await strawboarPage.getRecentRow(title).getByRole("button", { name: `Actions: ${title}` }).click();
       await strawboarPage.getMenuItem("Undo").click();
@@ -254,14 +253,13 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await expect(confirmDialog).toBeHidden();
     },
 
-    // The left edge is outside of the panel on every viewport.
-    // On the sticky header or below it.
     tapOutsideEditor: async ({ hasTouch, onHeader = false }: { hasTouch: boolean; onHeader?: boolean }) => {
+      const leftEdgeOutsideThePanelOnEveryViewport = 8;
       const y = onHeader ? 8 : 300;
       if (hasTouch) {
-        await page.touchscreen.tap(8, y);
+        await page.touchscreen.tap(leftEdgeOutsideThePanelOnEveryViewport, y);
       } else {
-        await page.mouse.click(8, y);
+        await page.mouse.click(leftEdgeOutsideThePanelOnEveryViewport, y);
       }
     },
 
@@ -277,7 +275,6 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await page.locator("#dashboard").evaluate((element) => element.scrollTo(0, element.scrollHeight));
     },
 
-    // Of the page and of the dashboard scrolled below the header.
     getOverflow: () =>
       page.evaluate(() =>
         [document.scrollingElement!, document.getElementById("dashboard")!]

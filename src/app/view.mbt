@@ -5,7 +5,6 @@ using @html {div, h1, h2, li, p, span, ul}
 let muted = "color:var(--ui-muted-foreground)"
 
 ///|
-/// Numbers, e.g. dates, days and counts, stand out from the words around them.
 let number_style = "font-weight:600;font-variant-numeric:tabular-nums;color:var(--ui-foreground)"
 
 ///|
@@ -22,11 +21,6 @@ fn with_numbers(text : String) -> Array[Html] {
 }
 
 ///|
-/// Children keyed by an id, so that an element is reused only for the same item.
-/// Matched by position instead, an element would be reused for another item when
-/// the list changes, and the transitions of the buttons would fade it from the old one.
-/// A key includes the kind of the id, e.g. `chore-1`, because the same list
-/// element can show other kinds of items, like the list of each tab.
 fn[T] keyed(
   items : Array[T],
   key : (T) -> String,
@@ -62,9 +56,6 @@ fn view(model : Model, store : Store) -> Html {
 }
 
 ///|
-/// The header, the label filter and the tabs, kept at the top while scrolling.
-/// It is above the backdrop like the rows raised while the panel is open,
-/// so that its shadow is not hidden by them, and has its own backdrop instead.
 fn sticky_view(model : Model, store : Store) -> Html {
   div(
     style=[
@@ -83,8 +74,6 @@ fn sticky_view(model : Model, store : Store) -> Html {
 }
 
 ///|
-/// Closes the panel when tapping an element raised above the backdrop,
-/// like `backdrop_view`. The element must be positioned.
 fn raised_backdrop_view(panel_open : Bool, store : Store) -> Html {
   if !panel_open {
     return @html.nothing
@@ -111,7 +100,6 @@ fn header_view(model : Model, store : Store) -> Html {
         model.today.map(long_date).unwrap_or(""),
       ),
       div(style=["display:flex;gap:0.25rem;margin-left:auto"], [
-        // A new chore is due today by default, which is known once the chores are loaded.
         @ui.button(
           size=Lg,
           disabled=model.today is None,
@@ -213,7 +201,6 @@ fn notice_view(notice : String) -> Html {
 }
 
 ///|
-/// Filters the dashboard by a label. Hidden until a label exists, so that it takes no space.
 fn label_filter_view(
   labels : Array[@core.Label],
   label_filter : Int32?,
@@ -225,15 +212,11 @@ fn label_filter_view(
   div(
     id="label-filter",
     attrs=@html.Attrs::build().role("group").aria_label("Filter by label"),
-    // Padded so that the ring of the active label is not cut off by the scroll,
-    // with a negative margin to keep the labels aligned with the header.
     style=[
-      "display:flex;gap:0.75rem;overflow-x:auto;min-width:0;padding:4px;margin:-4px",
+      "display:flex;gap:0.75rem;overflow-x:auto;min-width:0", room_for_the_selected_ring_style,
     ],
     keyed(labels, label => "label-\{label.id}", label => {
       let pressed = label_filter == Some(label.id)
-      // Shown like the badges on the rows, with the ring of the label being
-      // edited in the labels panel on the active one.
       @ui.button(
         size=Sm,
         variant=Outline,
@@ -264,13 +247,15 @@ fn label_filter_view(
 }
 
 ///|
+let wider_than_the_icon_to_be_easy_to_tap = "width:3rem"
+
+///|
 fn menu_view(store : Store) -> Html {
   @ui.menu(
     id="app-menu",
     label="Menu",
     size=IconLg,
-    // Wider than the icon size so that it is easy to tap.
-    trigger_style=["width:3rem;font-size:1.25rem"],
+    trigger_style=[wider_than_the_icon_to_be_easy_to_tap, "font-size:1.25rem"],
     "⋮",
     [
       @ui.menu_item(
@@ -281,7 +266,6 @@ fn menu_view(store : Store) -> Html {
         on_select=() => store.update(model => model.open_labels()),
         "Labels",
       ),
-      // Rarely used, so kept apart from the others.
       @ui.menu_separator(),
       @ui.menu_item(on_select=() => store.ask_confirm(ConfirmLogout), "Log out"),
     ],
@@ -309,14 +293,10 @@ fn chore_menu_view(store : Store) -> Html {
 }
 
 ///|
-/// How a chore row relates to the editor panel.
 enum RowState {
-  /// The panel is closed.
-  Normal
-  /// The chore is open in the panel.
-  Selected
-  /// The panel is open for another chore (or a new one).
-  Behind
+  PanelClosed
+  OpenInPanel
+  PanelOpenForAnother
 }
 
 ///|
@@ -328,8 +308,6 @@ fn undo_view(undo : Undo?, store : Store) -> Html {
         style=[
           "position:fixed;z-index:100;left:50%;bottom:1rem;transform:translateX(-50%);width:min(24rem,calc(100% - 2rem))",
         ],
-        // The default toast shares the page background, so raise it with a
-        // lighter surface, a visible border and a filled action.
         @ui.toast(
           id="undo-toast",
           title="Done: \{undo.title}",
