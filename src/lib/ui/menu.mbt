@@ -132,7 +132,6 @@ pub fn[C : @html.IsChildren] menu(
 }
 
 ///|
-/// A line between groups of items of a `menu`.
 pub fn menu_separator() -> @html.Html {
   @html.div(
     class="ui-menu-separator",

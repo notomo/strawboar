@@ -36,15 +36,24 @@ fn urgency_label(chore : @core.Chore, today : String) -> String {
 }
 
 ///|
-test "urgency" {
+test "a chore is soon in the last 20% of its interval" {
   let c = chore(interval_days=10, next_due="2026-09-24")
-  inspect(urgency_label(c, "2026-09-30"), content="soon")
   inspect(urgency_label(c, "2026-09-24"), content="soon")
   inspect(urgency_label(c, "2026-09-22"), content="soon")
   inspect(urgency_label(c, "2026-09-21"), content="later")
-  // a daily chore is only shown on the day
+}
+
+///|
+test "an overdue chore is soon" {
+  let c = chore(interval_days=10, next_due="2026-09-24")
+  inspect(urgency_label(c, "2026-09-30"), content="soon")
+}
+
+///|
+test "a daily chore is soon only on its due day" {
   let daily = chore(interval_days=1, next_due="2026-09-25")
   inspect(urgency_label(daily, "2026-09-24"), content="later")
+  inspect(urgency_label(daily, "2026-09-25"), content="soon")
 }
 
 ///|

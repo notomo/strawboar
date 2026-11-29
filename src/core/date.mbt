@@ -104,8 +104,6 @@ fn days_in_month(year : Int32, month : Int32) -> Int32 {
 }
 
 ///|
-/// Returns the `day` of the month `months` after the month of `self`.
-/// A day the month does not have becomes its last day.
 pub fn Date::add_months(self : Date, months : Int32, day~ : Int32) -> Date {
   let (year, month, _) = self.ymd()
   let index = year * 12 + month - 1 + months

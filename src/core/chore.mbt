@@ -33,9 +33,6 @@ pub fn Chore::days_left(self : Chore, today : Date) -> Int32 {
 }
 
 ///|
-/// `Soon` covers the last 20% of the interval (at least one day for long
-/// intervals), or the lead days of a monthly chore or one due once, and
-/// anything overdue.
 pub fn Chore::urgency(self : Chore, today : Date) -> Urgency {
   let days_left = self.days_left(today)
   let soon = match self.repeat {

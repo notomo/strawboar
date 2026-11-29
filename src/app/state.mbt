@@ -104,7 +104,6 @@ fn Model::undone(self : Model, chore : @core.Chore) -> Model {
 }
 
 ///|
-/// Hides the toast unless it is already for a newer completion.
 fn Model::dismiss_undo(self : Model, completion_id : Int32) -> Model {
   match self.undo {
     Some(undo) if undo.completion_id == completion_id => { ..self, undo: None, }
@@ -113,7 +112,6 @@ fn Model::dismiss_undo(self : Model, completion_id : Int32) -> Model {
 }
 
 ///|
-/// Opens the panel for a new chore, due today and with the filtered label.
 fn Model::open_new(self : Model) -> Model {
   let editor : Editor = {
     id: None,
@@ -132,7 +130,6 @@ fn Model::open_new(self : Model) -> Model {
 }
 
 ///|
-/// Opens the panel for the chore `id`, or does nothing if it is not shown.
 fn Model::open_chore(self : Model, id : Int32) -> Model {
   guard self.chores.iter().find_first(c => c.id == id) is Some(chore) else {
     return self
@@ -195,7 +192,6 @@ fn Model::submit_chore(self : Model) -> (Model, (Int32?, @core.ChoreInput)?) {
 }
 
 ///|
-/// The chore is saved: the panel closes if it is still open for it.
 fn Model::saved(self : Model, id : Int32?, chore : @core.Chore) -> Model {
   { ..self, chores: upsert(self.chores, chore), notice: "", }
   .keep_valid_filter()
@@ -210,7 +206,6 @@ fn Model::archived(self : Model, id : Int32) -> Model {
 }
 
 ///|
-/// Goes back to a new label in the labels panel.
 fn Model::new_label(self : Model) -> Model {
   self.edit_label(_ => new_label_form(self.labels))
 }
@@ -253,14 +248,12 @@ fn Model::submit_label(self : Model) -> (Model, (Int32?, @core.LabelInput)?) {
 }
 
 ///|
-/// The label is saved: the form goes back to a new label if it was for it.
 fn Model::label_saved(self : Model, id : Int32?, label : @core.Label) -> Model {
   let labels = @core.upsert_label(self.labels, label)
   { ..self, labels, }.edit_label_of(id, _ => new_label_form(labels))
 }
 
 ///|
-/// The label is deleted: it is removed from every chore and from the filter.
 fn Model::label_deleted(self : Model, id : Int32) -> Model {
   let labels = self.labels.filter(l => l.id != id)
   {
@@ -276,7 +269,6 @@ fn Model::label_deleted(self : Model, id : Int32) -> Model {
 }
 
 ///|
-/// Opens the panel with the current labels and chores to export.
 fn Model::open_transfer(self : Model) -> Model {
   {
     ..self,

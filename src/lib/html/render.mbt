@@ -4,7 +4,6 @@
 // changes, so that open dialogs, popovers and focus are kept.
 
 ///|
-/// A child rendered to the DOM.
 priv enum Rendered {
   RenderedText(@dom.Node)
   RenderedElement(@dom.Node, Element, Array[(String, Rendered)])

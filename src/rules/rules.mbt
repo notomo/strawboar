@@ -109,7 +109,6 @@ pub fn japanese_ranges_js() -> String {
 }
 
 ///|
-/// Fails with every violation and the reason of the rule.
 pub fn assert_none(violations : Array[String], reason~ : String) -> Unit raise {
   match violations {
     [] => ()

@@ -125,7 +125,10 @@ test "opening a monthly chore fills its fields" {
   let editor = model.editor().unwrap()
   assert_true(editor.repeat == Monthly)
   assert_eq((editor.months, editor.day, editor.lead_days), ("2", "15", "5"))
-  // A chore that is not shown is not opened.
+}
+
+///|
+test "a chore that is not shown is not opened" {
   assert_false(test_model().open_chore(3).panel_open)
 }
 
@@ -153,6 +156,17 @@ test "saving closes the panel only if it is still for the chore" {
 }
 
 ///|
+test "a failed save shows the error in the panel only if it is still for the chore" {
+  let model = test_model().open_chore(1)
+  let shown = model.editor_error(Some(1), "failed")
+  assert_eq((shown.editor().unwrap().error, shown.notice), ("failed", ""))
+  let other = model.editor_error(Some(2), "failed")
+  assert_eq((other.editor().unwrap().error, other.notice), ("", "failed"))
+  let closed = { ..model, panel_open: false, }.editor_error(Some(1), "failed")
+  assert_eq((closed.editor().unwrap().error, closed.notice), ("", "failed"))
+}
+
+///|
 test "a deleted label is removed from the chores and the filter" {
   let model = { ..test_model(), label_filter: Some(1), }
     .open_labels()
@@ -175,6 +189,24 @@ test "a saved label resets the form only if it was for it" {
   let saved = model.label_saved(Some(2), { id: 2, name: "food", color: Blue, })
   assert_true(saved.panel is Some(Labels({ id: None, .. })))
   assert_eq(saved.labels.map(l => l.name), ["bath", "food"])
+}
+
+///|
+test "a failed label save shows the error in the panel only if it is still for the label" {
+  fn error(model : Model) -> (String, String) {
+    match model.panel {
+      Some(Labels(form)) => (form.error, model.notice)
+      _ => abort("no labels panel")
+    }
+  }
+
+  let model = test_model().open_labels().select_label(1)
+  assert_eq(error(model.label_error(Some(1), "failed")), ("failed", ""))
+  assert_eq(error(model.label_error(Some(2), "failed")), ("", "failed"))
+  assert_eq(
+    error({ ..model, panel_open: false, }.label_error(Some(1), "failed")),
+    ("", "failed"),
+  )
 }
 
 ///|

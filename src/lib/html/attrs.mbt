@@ -1,5 +1,4 @@
 ///|
-/// Attributes and event handlers of an element, built by chaining.
 pub struct Attrs {
   priv attrs : Array[(String, String)]
   priv handlers : Array[(String, (@dom.Event) -> Unit)]

@@ -205,7 +205,6 @@ fn Model::edit(self : Model, f : (Editor) -> Editor) -> Model {
 }
 
 ///|
-/// Closes the panel if it is open for the chore `id` (`None` for a new one).
 fn Model::close_editor_of(self : Model, id : Int32?) -> Model {
   match (self.panel_open, self.editor()) {
     (true, Some(editor)) if editor.id == id => { ..self, panel_open: false, }
@@ -214,8 +213,6 @@ fn Model::close_editor_of(self : Model, id : Int32?) -> Model {
 }
 
 ///|
-/// Shows the error in the panel if it is open for the chore `id`, or as a
-/// notice otherwise.
 fn Model::editor_error(self : Model, id : Int32?, error : String) -> Model {
   match (self.panel_open, self.editor()) {
     (true, Some(editor)) if editor.id == id =>
@@ -241,7 +238,6 @@ fn Model::edit_label(self : Model, f : (LabelForm) -> LabelForm) -> Model {
 }
 
 ///|
-/// Edits the label form only if it is for the label `id` (`None` for a new one).
 fn Model::edit_label_of(
   self : Model,
   id : Int32?,
@@ -251,8 +247,6 @@ fn Model::edit_label_of(
 }
 
 ///|
-/// Shows the error in the labels panel if it is open for the label `id`, or
-/// as a notice otherwise.
 fn Model::label_error(self : Model, id : Int32?, error : String) -> Model {
   match (self.panel_open, self.panel) {
     (true, Some(Labels(form))) if form.id == id =>

@@ -126,7 +126,6 @@ fn header_view(model : Model, store : Store) -> Html {
 }
 
 ///|
-/// The dashboard and the completions of the last days, with the label filter applied.
 fn filtered(
   model : Model,
   today : @core.Date,

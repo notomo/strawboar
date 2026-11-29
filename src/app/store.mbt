@@ -23,13 +23,11 @@ fn Store::update(self : Store, f : (Model) -> Model) -> Unit {
 }
 
 ///|
-/// Changes the model with the value of an input.
 fn Store::input(self : Store, f : (Model, String) -> Model) -> (String) -> Unit {
   value => self.update(model => f(model, value))
 }
 
 ///|
-/// Changes the chore in the panel with the value of an input.
 fn Store::edit_input(
   self : Store,
   f : (Editor, String) -> Editor,

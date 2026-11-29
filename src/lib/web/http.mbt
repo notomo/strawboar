@@ -1,5 +1,4 @@
 ///|
-/// A Fetch API `Request`.
 #external
 pub type Request
 
@@ -35,7 +34,6 @@ pub async fn Request::text(self : Request) -> String {
 }
 
 ///|
-/// A Fetch API `Response`.
 #external
 pub type Response
 

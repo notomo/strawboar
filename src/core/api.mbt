@@ -21,7 +21,6 @@ pub const RECENT_DAYS : Int32 = 7
 pub const COMPLETION_RETENTION_DAYS : Int32 = 90
 
 ///|
-/// The date of the oldest completions kept on `today`.
 pub fn completion_retention_start(today : Date) -> Date {
   today.add_days(1 - COMPLETION_RETENTION_DAYS)
 }
