@@ -148,8 +148,6 @@ fn editor_content(
 }
 
 ///|
-/// Chooses whether the chore is due after it was done, on a fixed day or only
-/// once, showing the fields of the selected kind.
 fn repeat_tabs(
   selected : RepeatKind,
   kinds : Array[(RepeatKind, String, Array[Html])],
@@ -207,7 +205,6 @@ fn repeat_tabs(
 }
 
 ///|
-/// Toggles the labels of the chore being edited.
 fn label_picker(
   selected : Array[Int32],
   labels : Array[@core.Label],

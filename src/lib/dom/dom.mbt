@@ -38,7 +38,6 @@ pub extern "js" fn create_text(text : String) -> Node =
   #| (text) => document.createTextNode(text)
 
 ///|
-/// Sets the text of a text node.
 pub extern "js" fn Node::set_text(self : Node, text : String) -> Unit =
   #| (node, text) => { if (node.data !== text) node.data = text; }
 
@@ -67,7 +66,6 @@ pub fn Node::attribute(self : Node, name : String) -> String? {
 }
 
 ///|
-/// The `value` of an input or a text area.
 pub extern "js" fn Node::value(self : Node) -> String =
   #| (node) => node.value
 
@@ -82,7 +80,6 @@ pub extern "js" fn Node::append_child(self : Node, child : Node) -> Unit =
   #| (node, child) => node.appendChild(child)
 
 ///|
-/// Inserts `child` before `reference`, a child of this node.
 pub extern "js" fn Node::insert_before(
   self : Node,
   child : Node,
@@ -149,7 +146,6 @@ extern "js" fn Node::closest_ffi(self : Node, selector : String) -> Node =
   #| (node, selector) => node.closest?.(selector) ?? null
 
 ///|
-/// The closest inclusive ancestor that matches `selector`.
 pub fn Node::closest(self : Node, selector : String) -> Node? {
   optional(self.closest_ffi(selector))
 }
@@ -162,7 +158,6 @@ extern "js" fn Node::query_all_ffi(
   #| (node, selector) => Array.from(node.querySelectorAll(selector))
 
 ///|
-/// The descendants that match `selector`, in document order.
 pub fn Node::query_all(self : Node, selector : String) -> Array[Node] {
   Array::from_fixed_array(self.query_all_ffi(selector))
 }
@@ -184,7 +179,6 @@ pub extern "js" fn Node::close_dialog(self : Node) -> Unit =
   #| (node) => node.close()
 
 ///|
-/// Whether a `<dialog>` is open.
 pub extern "js" fn Node::is_open(self : Node) -> Bool =
   #| (node) => node.open
 

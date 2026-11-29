@@ -57,7 +57,6 @@ pub fn Date::from_ymd(
 }
 
 ///|
-/// Parses `YYYY-MM-DD`.
 pub fn Date::parse(input : String) -> Date raise DateError {
   let chars = input.to_array()
   let well_formed = chars.length() == 10 &&
@@ -74,7 +73,6 @@ pub fn Date::parse(input : String) -> Date raise DateError {
 }
 
 ///|
-/// Returns the local date of a UNIX time with a fixed UTC offset.
 pub fn Date::from_unix_seconds(
   seconds : Double,
   offset_minutes~ : Int32,

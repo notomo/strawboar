@@ -9,7 +9,6 @@ let muted = "color:var(--ui-muted-foreground)"
 let number_style = "font-weight:600;font-variant-numeric:tabular-nums;color:var(--ui-foreground)"
 
 ///|
-/// A text with its numbers emphasized, so that they are not buried in the words.
 fn with_numbers(text : String) -> Array[Html] {
   number_words(text).mapi((i, entry) => {
     let (word, number) = entry
@@ -265,7 +264,6 @@ fn label_filter_view(
 }
 
 ///|
-/// The menu next to the add button, for actions used less often.
 fn menu_view(store : Store) -> Html {
   @ui.menu(
     id="app-menu",
@@ -349,8 +347,6 @@ fn undo_view(undo : Undo?, store : Store) -> Html {
 }
 
 ///|
-/// Asks before an action that is hard to undo: archiving the chore or
-/// deleting the label open in the panel, undoing a completion, or logging out.
 fn confirm_view(model : Model, store : Store) -> Html {
   let (title, description, action) = match (model.confirm, model.panel) {
     (Some(ConfirmLogout), _) =>

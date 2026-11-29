@@ -31,7 +31,6 @@ fn Model::loaded(self : Model, list : @core.ChoreList) -> Model {
 }
 
 ///|
-/// `None` if the completion of the chore is already being sent.
 fn Model::start_completing(self : Model, id : Int32) -> Model? {
   if self.completing.contains(id) {
     None
@@ -41,9 +40,6 @@ fn Model::start_completing(self : Model, id : Int32) -> Model? {
 }
 
 ///|
-/// The chore is done: it can be undone from the toast for a while, and it is
-/// added to the recent completions. A chore due once is over, so it is removed
-/// like an archived one.
 fn Model::completed(
   self : Model,
   id : Int32,
@@ -183,8 +179,6 @@ fn Editor::toggle_label(self : Editor, id : Int32) -> Editor {
 }
 
 ///|
-/// Validates the chore in the panel. Returns the input to send with the id of
-/// the chore (`None` for a new one), or `None` with the error shown.
 fn Model::submit_chore(self : Model) -> (Model, (Int32?, @core.ChoreInput)?) {
   guard self.editor() is Some(editor) else { return (self, None) }
   try editor.input(self.labels, self.chores) catch {
@@ -238,7 +232,6 @@ fn Model::select_label(self : Model, id : Int32) -> Model {
 }
 
 ///|
-/// Validates the label in the panel, like `submit_chore`.
 fn Model::submit_label(self : Model) -> (Model, (Int32?, @core.LabelInput)?) {
   guard self.panel is Some(Labels(form)) else { return (self, None) }
   let input : @core.LabelInput = { name: form.name, color: form.color, }

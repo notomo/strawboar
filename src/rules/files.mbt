@@ -35,7 +35,6 @@ pub fn read_packages() -> Map[String, Array[String]] raise @fs.IOError {
 }
 
 ///|
-/// Packages that contain JS FFI themselves.
 pub fn read_ffi_packages() -> Set[String] raise @fs.IOError {
   files_containing("src", suffix=".mbt", ffi).map(package_of) |> Set::from_array
 }

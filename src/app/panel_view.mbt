@@ -25,7 +25,6 @@ fn backdrop_view(panel_open : Bool, store : Store) -> Html {
 }
 
 ///|
-/// A non-modal panel over the right side of the dashboard.
 fn panel_view(
   panel : Panel?,
   labels : Array[@core.Label],

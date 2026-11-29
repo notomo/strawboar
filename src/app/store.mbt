@@ -49,7 +49,6 @@ fn Store::reload(self : Store) -> Unit {
 }
 
 ///|
-/// Marks the chore as done, which can be undone from the toast for a while.
 fn Store::complete(self : Store, id : Int32) -> Unit {
   guard self.model().start_completing(id) is Some(next) else { return }
   self.update(_ => next)

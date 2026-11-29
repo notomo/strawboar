@@ -112,7 +112,6 @@ pub fn Chore::has_label(self : Chore, id : Int32) -> Bool {
 }
 
 ///|
-/// The labels of the chore, in the order of `labels`.
 pub fn Chore::labels_in(self : Chore, labels : Array[Label]) -> Array[Label] {
   labels.filter(label => self.has_label(label.id))
 }

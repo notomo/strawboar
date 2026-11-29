@@ -90,8 +90,6 @@ fn read_description(
 }
 
 ///|
-/// The first due date of a new chore: `next_due`, or `default` if not given,
-/// moved to the day of a monthly chore.
 pub fn ChoreInput::first_due(self : ChoreInput, default : Date) -> Date {
   self.repeat.align(self.next_due.unwrap_or(default))
 }
@@ -194,7 +192,6 @@ fn[T : Eq] validate_labels(labels : Array[T]) -> Array[T] raise ValidationError 
 }
 
 ///|
-/// Parses a positive day count typed by a user.
 pub fn parse_days(input : String) -> Int32? {
   let input = input.trim()
   guard input != "" &&

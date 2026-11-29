@@ -1,5 +1,4 @@
 ///|
-/// Worker `fetch` handler, called from `worker.js`.
 pub fn fetch(
   request : @web.Request,
   env : @cloudflare.Env,
@@ -8,9 +7,6 @@ pub fn fetch(
 }
 
 ///|
-/// Worker `scheduled` handler, called from `worker.js` by the daily cron of
-/// `cloudflare.config.ts`: deletes the completions that are no longer kept.
-/// Chores due once keep theirs.
 pub fn scheduled(env : @cloudflare.Env) -> @js_async.Promise[Unit] {
   @js_async.Promise::from_async(() => {
     let before = @core.completion_retention_start(today())
@@ -62,7 +58,6 @@ async fn authenticate(
 }
 
 ///|
-/// Whether `email` is one of `allowed`, comma separated emails, ignoring case.
 fn is_allowed_email(email : String, allowed : String) -> Bool {
   let email = email.trim().to_lower()
   email != "" &&

@@ -63,8 +63,6 @@ fn tabs_view(model : Model, today : @core.Date, store : Store) -> Html {
 }
 
 ///|
-/// The content of the selected tab, below a caption of the days it covers if
-/// it has one.
 fn tab_panel(tab : Tab, caption : String?, content : Html) -> Html {
   let id = tab_id(tab)
   @ui.tab_panel(
@@ -239,7 +237,6 @@ fn chore_row(
 }
 
 ///|
-/// A row of a title and a date on the right, used by Later and Done.
 fn dated_row(
   chore_id : Int32,
   title : String,
@@ -270,7 +267,6 @@ fn date_text(date : @core.Date) -> Html {
 }
 
 ///|
-/// "Done": all completions of the last days.
 fn recent_view(
   recent : Array[@core.RecentDone],
   model : Model,

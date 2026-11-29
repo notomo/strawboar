@@ -61,7 +61,6 @@ fn create(html : Html) -> Rendered {
 }
 
 ///|
-/// Updates `old` to `html` if it can be reused for it.
 fn update(old : Rendered, html : Html) -> Rendered? {
   match (old, html) {
     (RenderedText(node), Text(text)) => {

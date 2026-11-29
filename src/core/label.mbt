@@ -68,7 +68,6 @@ pub extend LabelColor with ToJson::{to_json}
 pub extend LabelColor with @json.FromJson::{from_json}
 
 ///|
-/// A label created beforehand and shared by chores.
 #derive(Eq, ToJson, FromJson)
 pub(all) struct Label {
   id : Int32
@@ -86,7 +85,6 @@ pub extend Label with ToJson::{to_json}
 pub extend Label with @json.FromJson::{from_json}
 
 ///|
-/// Fields a user can edit on a label.
 #derive(Eq, ToJson, FromJson)
 pub(all) struct LabelInput {
   name : String
@@ -106,8 +104,6 @@ pub extend LabelInput with @json.FromJson::{from_json}
 pub const MAX_LABEL_LENGTH : Int32 = 30
 
 ///|
-/// Returns the input with a trimmed name, or raises a user-facing message.
-/// The name must differ from the other `labels`; `id` is the label being edited.
 pub fn LabelInput::validate(
   self : LabelInput,
   labels : Array[Label],
@@ -127,7 +123,6 @@ pub fn LabelInput::validate(
 }
 
 ///|
-/// Returns the labels with the label added or replaced, sorted by name.
 pub fn upsert_label(labels : Array[Label], label : Label) -> Array[Label] {
   let labels = [..labels.filter(l => l.id != label.id), label]
   labels.sort_by((a, b) => a.name.lexical_compare(b.name))

@@ -100,7 +100,6 @@ pub fn has_japanese(text : String) -> Bool {
 }
 
 ///|
-/// `japanese_ranges` as written in the commit-msg hook.
 pub fn japanese_ranges_js() -> String {
   let ranges = japanese_ranges.map(range => {
     "[0x\{range.0.to_string(radix=16)}, 0x\{range.1.to_string(radix=16)}]"

@@ -24,7 +24,6 @@ fn ordinal(n : Int32) -> String {
 }
 
 ///|
-/// Short like `interval_text`.
 fn last_done_text(last_done : @core.Date?, today : @core.Date) -> String {
   match last_done {
     None => "never"
@@ -50,8 +49,6 @@ fn long_date(date : @core.Date) -> String {
 }
 
 ///|
-/// Splits a text into words, marking the ones with a digit, so that they can be
-/// emphasized.
 fn number_words(text : String) -> Array[(String, Bool)] {
   text
   .split(" ")

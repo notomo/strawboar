@@ -66,7 +66,6 @@ fn ChoreDefinition::validate(
 }
 
 ///|
-/// Labels and chores exchanged as JSON text.
 #derive(ToJson)
 pub(all) struct Definitions {
   labels : Array[LabelInput]
@@ -77,7 +76,6 @@ pub(all) struct Definitions {
 pub extend Definitions with ToJson::{to_json}
 
 ///|
-/// Definitions to export, as edited by a user and accepted by the import.
 pub fn export_definitions(
   labels : Array[Label],
   chores : Array[Chore],
@@ -100,7 +98,6 @@ pub fn export_text(labels : Array[Label], chores : Array[Chore]) -> String {
 }
 
 ///|
-/// Parses exported text, e.g. typed into a text area.
 pub fn parse_definitions(text : String) -> Definitions raise ValidationError {
   let json = @json.parse(text) catch {
     _ => raise ValidationError("Invalid JSON.")

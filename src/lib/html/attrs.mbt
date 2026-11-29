@@ -51,7 +51,6 @@ pub fn Attrs::tabindex(self : Attrs, value : Int32) -> Attrs {
 }
 
 ///|
-/// Sets `data-{name}`.
 pub fn Attrs::data_set(self : Attrs, name : String, value : String) -> Attrs {
   self.attr("data-\{name}", value)
 }

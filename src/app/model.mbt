@@ -108,7 +108,6 @@ struct Model {
   undo : Undo?
   /// Chores whose completion is being sent, so that it is not sent twice.
   completing : Array[Int32]
-  /// The action shown in the confirmation dialog.
   confirm : Confirm?
   notice : String
 }
