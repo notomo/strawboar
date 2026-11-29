@@ -75,3 +75,5 @@ Known limitations kept on purpose for a personal app; do not report them as issu
 **Prefer iterator methods over for loops**: Use `map`, `fold`, `filter`, `Array::makei` etc. for collection processing. Use `for` loops only for complex control flow (`continue`/`break`) or while-style loops.
 
 **Prefer match over if-else chains**: Use `match` expressions for pattern matching — enables exhaustiveness checking, clearer intent, and better destructuring support.
+
+**No new comments**: comments are being removed until there are none. Put a reason in a name, a type, a test (its name, `msg` or the `reason` of a rule) or this file instead, and when one is removed, write it in the commit message. `src/rules` caps the comment lines of each file at `comment_limits.mbt`; lower the limit when a file has fewer, and never raise it. Applied migrations and generated files are exempt.

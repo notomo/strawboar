@@ -91,3 +91,51 @@ test "has_japanese" {
   assert_true(has_japanese("Done\u{3001}"))
   assert_true(has_japanese("\u{FF11}"))
 }
+
+///|
+test "comment_lines counts the comment lines of each syntax" {
+  let mbt =
+    #|///|
+    #|/// Doc
+    #|fn f() -> Unit {
+    #|  // inline
+    #|  let url = "https://example.com"
+    #|}
+  inspect(comment_lines("src/a.mbt", mbt), content="2")
+  let ts =
+    #|/**
+    #| * Block
+    #| */
+    #|const a = 1; // trailing comments are not counted
+  inspect(comment_lines("a.ts", ts), content="3")
+  inspect(comment_lines("index.html", "<!-- a\nb -->\n<p></p>"), content="2")
+  inspect(comment_lines("db/seed.sql", "-- a\nSELECT 1;"), content="1")
+  let hook =
+    #|#!/bin/sh
+    #|# a
+    #|set -e
+  inspect(comment_lines(".githooks/pre-commit", hook), content="1")
+  inspect(
+    comment_lines("ci.yaml", "# yaml-language-server: $schema=x\n# a"),
+    content="1",
+  )
+  inspect(comment_lines("README.md", "# Title"), content="0")
+}
+
+///|
+test "comment_violations keeps the limits exact" {
+  let counts = [("a.mbt", 2), ("b.mbt", 1), ("c.mbt", 0)]
+  let limits = [("a.mbt", 2), ("b.mbt", 3), ("gone.mbt", 1)]
+  assert_eq(comment_violations(counts, limits), [
+    "b.mbt: 1 comment lines, so lower its limit from 3", "gone.mbt: not counted any more, so remove its limit",
+  ])
+  assert_eq(comment_violations([("new.mbt", 1)], []), [
+    "new.mbt: 1 comment lines, more than 0",
+  ])
+}
+
+///|
+test "applied migrations are exempt from the comment limits" {
+  assert_true(is_comment_exempt("db/migrations/0001_create_chores.sql"))
+  assert_false(is_comment_exempt("db/seed.sql"))
+}

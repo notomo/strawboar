@@ -64,3 +64,14 @@ test "lib/html takes no attribute or event name from outside" {
     reason="An attribute name from outside could be an event handler (onclick) or a URL (href) taking user data, so add a helper with a fixed name instead",
   )
 }
+
+///|
+test "comments do not come back" {
+  @rules.assert_none(
+    @rules.comment_violations(
+      @rules.read_comment_counts(),
+      @rules.comment_limits,
+    ),
+    reason="Comments are being removed: put the reason in a name, a type, a test or AGENTS.md instead, and lower the limit of a file in src/rules/comment_limits.mbt when it has fewer",
+  )
+}

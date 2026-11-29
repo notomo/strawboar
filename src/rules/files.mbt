@@ -49,3 +49,14 @@ pub fn read_text_files() -> Array[(String, String)] raise @fs.IOError {
   .filter(path => !path.has_suffix(".png"))
   .map(path => (path, @fs.read_file_to_string(path)))
 }
+
+///|
+pub fn read_comment_counts() -> Array[(String, Int32)] raise @fs.IOError {
+  read_text_files().filter_map(file => {
+    let (path, text) = file
+    match is_comment_exempt(path) {
+      true => None
+      false => Some((path, comment_lines(path, text)))
+    }
+  })
+}
