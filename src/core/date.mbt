@@ -147,7 +147,6 @@ pub fn Weekday::label(self : Weekday) -> String {
 
 ///|
 pub fn Date::weekday(self : Date) -> Weekday {
-  // 1970-01-01 was a Thursday.
   match (self.days % 7 + 11) % 7 {
     0 => Sun
     1 => Mon

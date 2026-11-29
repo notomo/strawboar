@@ -71,8 +71,6 @@ fn tab_panel(tab : Tab, caption : String?, content : Html) -> Html {
     id~,
     labelledby="\{id}-tab",
     selected=true,
-    // The panel is focusable. Without `outline:none`, the whole list gets
-    // a focus ring on iPad, where closing the editor gives the focus back to it.
     style=["display:flex;flex-direction:column;gap:0.5rem;outline:none"],
     [
       match caption {

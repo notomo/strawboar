@@ -57,7 +57,6 @@ fn create(html : Html) -> Rendered {
       }
       RenderedElement(node, element, children)
     }
-    // `keyed_children` replaces the fragments by their contents.
     Fragment(_) => abort("a fragment is not rendered by itself")
   }
 }

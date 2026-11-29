@@ -16,7 +16,6 @@ fn package_of(path : String) -> String {
 ///|
 /// Packages of this module (relative to `src/`) imported in a `moon.pkg`.
 fn imports(moon_pkg : String) -> Array[String] {
-  // Imported packages are string literals, so split by `"`.
   moon_pkg
   .split("\"")
   .to_array()

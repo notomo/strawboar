@@ -63,7 +63,6 @@ fn Chore::compare_progress(self : Chore, other : Chore, today : Date) -> Int32 {
   if self.repeat.is_once() && other.repeat.is_once() {
     return self.compare_due(other)
   }
-  // (interval - left) / interval, compared without division
   let (self_days, other_days) = (
     self.repeat.approx_days(),
     other.repeat.approx_days(),

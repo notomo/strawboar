@@ -2,8 +2,6 @@
 fn transfer_content(transfer : Transfer, store : Store) -> Array[Html] {
   [
     @ui.dialog_header([
-      // Focusing the text area would put the caret at the end and scroll it
-      // to the bottom, so the title takes the initial focus instead.
       @ui.dialog_title(
         id="panel-title",
         attrs=@html.Attrs::build().autofocus(true).tabindex(-1),
@@ -28,7 +26,6 @@ fn transfer_content(transfer : Transfer, store : Store) -> Array[Html] {
             value=transfer.text,
             wrap="off",
             rows=14,
-            // A fixed height keeps the Import button in view for long lists.
             style=[
               "field-sizing:fixed;font-family:monospace;font-size:0.8125rem",
             ],

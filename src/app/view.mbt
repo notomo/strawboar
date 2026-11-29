@@ -44,8 +44,6 @@ fn view(model : Model, store : Store) -> Html {
     ],
     [
       div(style=["flex-shrink:0;padding:0 1rem"], [sticky_view(model, store)]),
-      // Scrolled instead of the page, so that the header and the tabs stay
-      // at the top whatever their height is.
       div(
         id="dashboard",
         style=["flex:1;min-height:0;overflow-y:auto;padding:0 1rem"],
@@ -362,7 +360,6 @@ fn confirm_view(model : Model, store : Store) -> Html {
       (
         "Log out?",
         "You need to sign in again to use the dashboard.",
-        // Cloudflare Access handles this path itself and ends the session.
         Some(("Log out", () => @web.navigate("/cdn-cgi/access/logout"))),
       )
     (Some(ConfirmDeleteLabel), Some(Labels({ id: Some(_), name, .. }))) =>
