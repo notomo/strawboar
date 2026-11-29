@@ -1,4 +1,3 @@
-// Reading the files of this repository for the rules.
 // `moon test` runs at the module root, so paths are relative to it.
 
 ///|

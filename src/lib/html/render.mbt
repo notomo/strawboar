@@ -114,7 +114,6 @@ fn update_children(
   old : Array[(String, Rendered)],
   new : Array[(String, Html)],
 ) -> Array[(String, Rendered)] {
-  // Old children that are not reused yet.
   let unused = Map::from_array(old)
   let rendered = new.map(child => {
     let (key, html) = child

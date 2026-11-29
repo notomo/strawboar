@@ -1,6 +1,3 @@
-// How the model changes on each event, without the requests or the dialogs
-// they lead to: `update` sends those, so that these can be tested alone.
-
 ///|
 /// The model before the chores are loaded.
 fn Model::new() -> Model {

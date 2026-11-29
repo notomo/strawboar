@@ -6,8 +6,6 @@ export const databaseId = "a571afe0-a00d-4237-b107-a285f19264ac";
 /** Modes whose builds may read `DEV_AUTH_BYPASS_EMAIL` from `.dev.vars`. */
 const localModes = ["development", "e2e"];
 
-// The Worker serves the SPA built by Vite and /api/* by the MoonBit handler.
-// Access to it is restricted by Cloudflare Access (configured in the dashboard).
 export default defineConfig(({ mode }) => ({
   worker: {
     name: "strawboar",

@@ -11,7 +11,6 @@ const test = base.extend({
   },
 });
 
-// Start each test from an empty dashboard.
 test.beforeEach(async ({ request }) => {
   const response = await request.get("/api/chores");
   const { chores, labels } = (await response.json()) as {
@@ -505,6 +504,7 @@ test("edits and archives a chore", async ({ page }, testInfo) => {
   // The due date follows the last completion, so a new interval applies right away.
   await strawboar.openChore(title);
   await expect(strawboar.getFirstDueInput()).toHaveCount(0);
+  await expect(strawboar.getDueInput()).toHaveCount(0);
   await strawboar.getTitleInput().fill(renamed);
   await strawboar.getIntervalInput().fill("20");
   await expect(strawboar.getDescriptionInput()).toHaveValue("");

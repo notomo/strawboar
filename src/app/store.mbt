@@ -1,7 +1,3 @@
-// The model and the actions on it. An action changes the model with the pure
-// methods of state.mbt and sends the requests of api.mbt; the views run them
-// on their events.
-
 ///|
 struct Store {
   app : @html.App[Model]

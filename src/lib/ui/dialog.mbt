@@ -1,5 +1,3 @@
-// Native dialogs, opened with `show_dialog` and closed with `close_dialog`.
-
 ///|
 /// A panel on the right edge of the viewport with a close button.
 /// Open it with `show_dialog(id, modal=false)` to keep the page usable.

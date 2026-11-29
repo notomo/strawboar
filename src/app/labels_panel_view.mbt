@@ -23,7 +23,6 @@ fn labels_content(
         keyed(labels, label => "label-\{label.id}", label => {
           let current = form.id == Some(label.id)
           // The label being edited has a ring like the selected color below.
-          // Clicking it again goes back to a new label, like the label filter.
           li([
             @ui.button(
               size=Sm,

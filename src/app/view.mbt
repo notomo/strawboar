@@ -353,7 +353,6 @@ fn undo_view(undo : Undo?, store : Store) -> Html {
 /// Asks before an action that is hard to undo: archiving the chore or
 /// deleting the label open in the panel, undoing a completion, or logging out.
 fn confirm_view(model : Model, store : Store) -> Html {
-  // `None` as the action only lets the dialog be closed.
   let (title, description, action) = match (model.confirm, model.panel) {
     (Some(ConfirmLogout), _) =>
       (

@@ -122,6 +122,8 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await strawboarPage.getTitleInput().fill(title);
       await strawboarPage.getRepeatTab("Monthly").click();
       await strawboarPage.getMonthsInput().fill("1");
+      // A new chore is due on the day of its first due date.
+      await expect(strawboarPage.getDayInput()).toHaveCount(0);
       await strawboarPage.getLeadDaysInput().fill(leadDays);
       await strawboarPage.getFirstDueInput().fill(firstDue);
       await strawboarPage.getSaveButton().click();
@@ -144,7 +146,6 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await expect(strawboarPage.getLabelNameInput()).toBeVisible();
     },
 
-    // Adds a label in the open labels panel.
     addLabel: async (name: string, color?: string) => {
       await strawboarPage.getLabelNameInput().fill(name);
       if (color) {
@@ -199,7 +200,6 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await strawboarPage.getRecentRow(title).first().getByText(title).click();
     },
 
-    // Asks to undo the latest completion of the chore in the panel.
     askUndoLastDone: async () => {
       await strawboarPage.openChoreMenuItem("Undo last done");
       await expect(confirmDialog).toBeVisible();

@@ -296,8 +296,6 @@ fn recent_view(
                 row_state(model, chore.id),
                 store,
               )
-            // An archived chore cannot be opened. One that was due once is
-            // archived by its completion, which can be undone from the menu.
             None =>
               li(style=[card_style()], [
                 div(

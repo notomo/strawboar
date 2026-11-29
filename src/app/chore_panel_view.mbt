@@ -84,7 +84,6 @@ fn editor_content(
                   editor.months,
                   store.edit_input((editor, months) => { ..editor, months, }),
                 ),
-                // A new chore is due on the day of its first due date.
                 if is_new {
                   @html.nothing
                 } else {
@@ -104,8 +103,6 @@ fn editor_content(
           ],
           store,
         ),
-        // The due date of an existing chore follows its completions, unless
-        // it is due once.
         if is_new || editor.repeat == Once {
           field_view(
             "chore-next-due",

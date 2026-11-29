@@ -1,5 +1,3 @@
-// Rules of this repository that can be checked from its files.
-
 ///|
 test "packages depend only on the packages they are allowed to" {
   @rules.assert_none(

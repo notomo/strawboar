@@ -1,6 +1,3 @@
-// JS FFI for the DOM: the operations that the renderer of lib/html and the
-// components of lib/ui need, on plain nodes and events.
-
 ///|
 /// A DOM node: an element or a text.
 #external

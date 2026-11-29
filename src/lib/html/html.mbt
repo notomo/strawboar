@@ -1,6 +1,3 @@
-// HTML to render: elements built with the functions of elements.mbt, which
-// render.mbt turns into the DOM and updates by their differences.
-
 ///|
 struct Element {
   tag : String

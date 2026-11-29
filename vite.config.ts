@@ -7,7 +7,6 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 const workerEnvironment = "strawboar";
 
 export default defineConfig({
-  // index.html loads the app as /main.js; the rest of the app lives in its package.
   publicDir: "src/app/public",
   plugins: [
     moonbit(),

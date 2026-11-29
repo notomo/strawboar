@@ -1,5 +1,3 @@
-// The API of the Worker, as async functions that fail when a request fails.
-
 ///|
 async fn[T : @json.FromJson] send_json(
   method_ : String,
