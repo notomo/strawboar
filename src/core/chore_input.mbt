@@ -124,7 +124,6 @@ pub(all) suberror ValidationError {
 /// duplicate labels, or
 /// raises a user-facing message. Every label must be one of `labels`, and the
 /// title must differ from the other `chores`; `id` is the chore being edited.
-/// Titles are unique because the import matches chores by title.
 pub fn ChoreInput::validate(
   self : ChoreInput,
   labels : Array[Label],

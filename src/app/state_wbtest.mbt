@@ -210,7 +210,7 @@ test "a failed label save shows the error in the panel only if it is still for t
 }
 
 ///|
-test "invalid definitions are not imported" {
+test "invalid definitions are rejected before they are sent, so that the user sees why" {
   let model = test_model().open_transfer()
   let (model, text) = model
     .edit_transfer(transfer => { ..transfer, text: "not json", })
@@ -219,4 +219,11 @@ test "invalid definitions are not imported" {
   assert_true(model.panel is Some(Transfer({ error, .. })) && error != "")
   let (_, text) = test_model().open_transfer().submit_import()
   assert_true(text is Some(_))
+}
+
+///|
+test "closing the panel keeps its form, so that a late close event does not empty the panel" {
+  let model = test_model().open_chore(1).close_panel()
+  assert_false(model.panel_open)
+  assert_eq(model.editor().map(editor => editor.id), Some(Some(1)))
 }

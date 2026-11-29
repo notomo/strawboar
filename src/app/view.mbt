@@ -94,7 +94,7 @@ fn raised_backdrop_view(panel_open : Bool, store : Store) -> Html {
     style=[
       "position:absolute;inset:0;background:rgb(0 0 0 / 0.4);cursor:pointer",
     ],
-    on_click=() => store.update(model => { ..model, panel_open: false, }),
+    on_click=() => store.update(Model::close_panel),
     "",
   )
 }

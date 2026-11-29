@@ -5,8 +5,6 @@ pub const MAX_IMPORT_CHORES : Int32 = 200
 pub const MAX_IMPORT_LABELS : Int32 = 100
 
 ///|
-/// A chore as exported and imported. Unlike `ChoreInput`, labels are referred
-/// to by name so that the text can be edited by hand.
 pub(all) struct ChoreDefinition {
   title : String
   description : String
@@ -140,10 +138,6 @@ fn color_names() -> String {
 }
 
 ///|
-/// What an import does. Labels are matched by name and chores by title:
-/// existing ones are edited, and others are added. Nothing is removed.
-/// Labels are saved first, because chores refer to their ids
-/// (see `ImportPlan::chore_changes`).
 pub(all) struct ImportPlan {
   label_updates : Array[Label]
   label_creates : Array[LabelInput]
@@ -211,9 +205,6 @@ pub(all) struct ChoreChanges {
 }
 
 ///|
-/// Resolves the chores of the plan once its labels are saved. A new chore
-/// without `next_due` is due `today` (see `ChoreInput::first_due`). Existing chores keep their schedule like
-/// when edited, so their `next_due` is ignored unless they are due once.
 pub fn ImportPlan::chore_changes(
   self : ImportPlan,
   existing : Array[Chore],

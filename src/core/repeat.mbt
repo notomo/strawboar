@@ -38,8 +38,6 @@ pub extend Repeat with Eq::{equal, not_equal}
 pub const MAX_INTERVAL_MONTHS : Int32 = 120
 
 ///|
-/// The approximate number of days between due dates. A chore due once has
-/// none, so it is a day.
 pub fn Repeat::approx_days(self : Repeat) -> Int32 {
   match self {
     AfterDone(days) => days

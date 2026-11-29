@@ -19,7 +19,7 @@ fn backdrop_view(panel_open : Bool, store : Store) -> Html {
     style=[
       "position:fixed;inset:0;z-index:10;background:rgb(0 0 0 / 0.4);cursor:pointer",
     ],
-    on_click=() => store.update(model => { ..model, panel_open: false, }),
+    on_click=() => store.update(Model::close_panel),
     "",
   )
 }
@@ -34,7 +34,7 @@ fn panel_view(
   @ui.sheet(
     id=EDITOR_ID,
     closedby="closerequest",
-    on_close=() => store.update(model => { ..model, panel_open: false, }),
+    on_close=() => store.update(Model::close_panel),
     attrs=@html.Attrs::build().aria_labelledby("panel-title"),
     style=[
       "position:fixed;z-index:20;width:min(\{panel_width},100vw);max-width:100vw;box-shadow:-8px 0 24px rgb(0 0 0 / 0.4)",

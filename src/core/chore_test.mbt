@@ -76,7 +76,7 @@ fn edit_repeat(repeat : @core.Repeat) -> @core.ChoreInput {
 }
 
 ///|
-test "edit recalculates the due date from the last completion" {
+test "edit recalculates the due date from the last completion, so that a new interval applies right away" {
   let c = chore(interval_days=7, next_due="2026-09-27", last_done="2026-09-20").edit(
     edit_input(30),
   )
@@ -241,10 +241,6 @@ test "validate" {
     validation_message({ ..input, labels: Array::makei(11, i => i), }),
     content="A chore can have at most 10 labels.",
   )
-  inspect(
-    validation_message({ ..input, title: " Wash car", }),
-    content="A chore titled Wash car already exists.",
-  )
   let edited = { ..input, title: "Wash car", }.validate(
     [],
     chores=[chore(id=5, title="Wash car")],
@@ -253,6 +249,21 @@ test "validate" {
     _ => abort("invalid")
   }
   inspect(edited.title, content="Wash car")
+}
+
+///|
+test "titles are unique, as the import matches chores by title" {
+  let input : @core.ChoreInput = {
+    title: " Wash car",
+    description: "",
+    repeat: AfterDone(7),
+    next_due: Some(date("2026-09-24")),
+    labels: [],
+  }
+  inspect(
+    validation_message(input),
+    content="A chore titled Wash car already exists.",
+  )
 }
 
 ///|
@@ -325,7 +336,7 @@ test "upsert_label" {
 }
 
 ///|
-test "can_undo" {
+test "only the latest completion of a chore can be undone, as undoing restores the schedule before it" {
   let done = (completion_id : Int32, chore_id : Int32) => {
     let r : @core.RecentDone = {
       completion_id,
@@ -353,7 +364,7 @@ test "completion_retention_start" {
 }
 
 ///|
-test "recent_monthly_first" {
+test "completions of monthly chores come first, like the dashboard sections" {
   let done = (completion_id : Int32, chore_id : Int32) => {
     let r : @core.RecentDone = {
       completion_id,
@@ -401,7 +412,7 @@ test "monthly urgency follows the lead days" {
 }
 
 ///|
-test "monthly complete moves to the next due date whenever done" {
+test "monthly complete moves to the next due date whenever done, so that none is skipped" {
   let c = chore(repeat=monthly(day=31), next_due="2026-10-31")
   // done late
   let late = c.complete(date("2026-11-03"))
@@ -427,14 +438,18 @@ test "edit moves a monthly chore to its day in the month it is due" {
   // from after done
   let c = chore(interval_days=14, next_due="2026-10-12", last_done="2026-09-28")
   inspect(c.edit(edit_repeat(monthly(day=31))).next_due, content="2026-10-31")
-  // not earlier than it was due
+  // back to after done
+  inspect(edited.edit(edit_input(7)).next_due, content="2026-10-04")
+}
+
+///|
+test "a chore that becomes monthly is not due earlier, so that it is not soon right after it was done" {
+  let c = chore(interval_days=14, next_due="2026-10-12", last_done="2026-09-28")
   inspect(c.edit(edit_repeat(monthly(day=1))).next_due, content="2026-11-01")
   inspect(
     c.edit(edit_repeat(monthly(months=2, day=1))).next_due,
     content="2026-12-01",
   )
-  // back to after done
-  inspect(edited.edit(edit_input(7)).next_due, content="2026-10-04")
 }
 
 ///|
@@ -642,4 +657,9 @@ test "dashboard puts chores due once first, by due date" {
     "once overdue", "once soon", "rent due", "weekly due",
   ])
   assert_eq(titles(dashboard.later), ["once later 1", "once later 2"])
+}
+
+///|
+test "a chore due once is a day apart" {
+  inspect(@core.Repeat::Once(lead_days=3).approx_days(), content="1")
 }

@@ -38,8 +38,7 @@ pub(all) struct RecentDone {
 }
 
 ///|
-/// Only the latest completion of a chore can be undone, because undoing restores
-/// the schedule from before it. `recent` must be newest first.
+/// `recent` must be newest first.
 pub fn RecentDone::can_undo(
   self : RecentDone,
   recent : Array[RecentDone],
@@ -50,9 +49,6 @@ pub fn RecentDone::can_undo(
 }
 
 ///|
-/// Completions of monthly chores come first, like the dashboard sections.
-/// The order is kept otherwise. Archived chores are not in `chores` and count
-/// as not monthly.
 pub fn recent_monthly_first(
   recent : Array[RecentDone],
   chores : Array[Chore],

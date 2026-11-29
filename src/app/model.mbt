@@ -16,8 +16,6 @@ enum RepeatKind {
 
 ///|
 /// Form state of the editor panel. `id` is `None` for a new chore.
-/// It is kept after the panel closes: a close event can arrive after
-/// another chore was opened, and clearing it then would empty the panel.
 #derive(Eq)
 struct Editor {
   id : Int32?
@@ -101,7 +99,6 @@ struct Model {
   labels : Array[@core.Label]
   chores : Array[@core.Chore]
   recent : Array[@core.RecentDone]
-  /// Kept after the panel closes, like `Editor`.
   panel : Panel?
   /// Whether the panel is shown. Drives the backdrop that closes it.
   panel_open : Bool

@@ -147,7 +147,7 @@ fn Store::import_definitions(self : Store) -> Unit {
   call(() => import_definitions(text), result => {
     match result {
       Ok(_) => {
-        self.update(model => { ..model, panel_open: false, })
+        self.update(Model::close_panel)
         self.reload()
       }
       Err(_) =>

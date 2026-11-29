@@ -88,7 +88,6 @@ fn Model::completion_failed(self : Model, id : Int32) -> Model {
 }
 
 ///|
-/// Removes the completion before the response, so that it disappears at once.
 fn Model::start_undo(self : Model, completion_id : Int32) -> Model {
   {
     ..self,
@@ -96,6 +95,11 @@ fn Model::start_undo(self : Model, completion_id : Int32) -> Model {
     undo: self.undo.filter(undo => undo.completion_id != completion_id),
     recent: self.recent.filter(r => r.completion_id != completion_id),
   }
+}
+
+///|
+fn Model::close_panel(self : Model) -> Model {
+  { ..self, panel_open: false, }
 }
 
 ///|
@@ -280,8 +284,6 @@ fn Model::open_transfer(self : Model) -> Model {
 }
 
 ///|
-/// Validates the definitions to import, like `submit_chore`. They are also
-/// validated by the Worker, but here the user sees why they are rejected.
 fn Model::submit_import(self : Model) -> (Model, String?) {
   guard self.panel is Some(Transfer(transfer)) && self.today is Some(_) else {
     return (self, None)

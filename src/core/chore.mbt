@@ -17,7 +17,6 @@ pub(all) struct Chore {
 pub extend Chore with Eq::{equal, not_equal}
 
 ///|
-/// How pressing a chore is. Overdue chores are simply `Soon`; they never pile up.
 #derive(Eq)
 pub(all) enum Urgency {
   Soon
@@ -54,8 +53,6 @@ fn Chore::compare_due(self : Chore, other : Chore) -> Int32 {
 }
 
 ///|
-/// Orders by elapsed fraction of the interval, most elapsed first. Chores due
-/// once have no interval and are ordered by due date.
 fn Chore::compare_progress(self : Chore, other : Chore, today : Date) -> Int32 {
   if self.repeat.is_once() && other.repeat.is_once() {
     return self.compare_due(other)
@@ -73,9 +70,6 @@ fn Chore::compare_progress(self : Chore, other : Chore, today : Date) -> Int32 {
 }
 
 ///|
-/// Returns the chore after being done on `today`. A monthly chore moves to its
-/// next due date even when done late or early, so that none is skipped.
-/// A chore due once keeps its due date (see `Repeat::is_once`).
 pub fn Chore::complete(self : Chore, today : Date) -> Chore {
   {
     ..self,
@@ -89,12 +83,6 @@ pub fn Chore::complete(self : Chore, today : Date) -> Chore {
 }
 
 ///|
-/// Returns the chore with the edited fields, so that a new interval applies
-/// right away. Once done, it is due `days` after the last completion; a chore
-/// never done keeps its due date. A monthly chore is due on its day in the
-/// month it is due. A chore that becomes monthly is not due earlier than
-/// before, so that it does not become soon right after it was done. A chore
-/// due once is due on the `next_due` of the input if given.
 pub fn Chore::edit(self : Chore, input : ChoreInput) -> Chore {
   {
     ..self,
@@ -136,8 +124,6 @@ pub(all) struct Dashboard {
 }
 
 ///|
-/// Chores due once come first and then monthly ones, as they are of a
-/// different nature.
 fn Chore::compare_kind(self : Chore, other : Chore) -> Int32 {
   let rank = (chore : Chore) => {
     match chore.repeat {
@@ -150,9 +136,6 @@ fn Chore::compare_kind(self : Chore, other : Chore) -> Int32 {
 }
 
 ///|
-/// Each section puts chores due once first and then monthly ones. Soon chores
-/// are then ordered by progress, so overdue ones come first, and later chores
-/// by due date.
 pub fn Dashboard::new(chores : Array[Chore], today : Date) -> Dashboard {
   let then_by = (a : Chore, b : Chore, compare : (Chore, Chore) -> Int32) => {
     match a.compare_kind(b) {
