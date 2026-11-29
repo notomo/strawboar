@@ -81,6 +81,7 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
     getConfirmCancelButton: () => confirmDialog.getByRole("button", { name: "Cancel" }),
 
     getMenuButton: () => page.getByRole("button", { name: "Menu" }),
+    getMenu: () => page.getByRole("menu"),
     getMenuItem: (name: string) => page.getByRole("menuitem", { name }),
     getLabelList: () => editor.locator("#label-list"),
     getLabelListButton: (name: string) => editor.getByRole("button", { name: `Edit label: ${name}` }),

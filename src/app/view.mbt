@@ -135,7 +135,6 @@ fn filtered(
     Some(id) => model.chores.filter(chore => chore.has_label(id))
     None => model.chores
   }
-  // Completions of archived chores are hidden while filtering.
   let recent = match model.label_filter {
     Some(_) =>
       model.recent.filter(done => {
@@ -419,7 +418,6 @@ fn confirm_view(model : Model, store : Store) -> Html {
           Some((text, action)) =>
             [
               @ui.dialog_cancel("Cancel"),
-              // Submitting the form closes the dialog. Closing it otherwise does nothing.
               @ui.button(
                 type_="submit",
                 variant=Destructive,

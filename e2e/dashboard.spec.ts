@@ -347,6 +347,11 @@ test("keeps the tabs at the top while scrolling", async ({ page, request }, test
   await expect(strawboar.getToday()).toBeInViewport();
   // The other tabs can be reached however long Soon is.
   await strawboar.openLater();
+  // Only the selected tab is in the tab order; the arrow keys reach the others.
+  await expect(strawboar.getSoonTab()).toHaveAttribute("tabindex", "-1");
+  await strawboar.getLaterTab().press("ArrowLeft");
+  await expect(strawboar.getSoonTab()).toBeFocused();
+  await expect(strawboar.getSoonTab()).toHaveAttribute("aria-selected", "true");
 });
 
 test("serves the web app manifest", async ({ request }) => {
@@ -360,6 +365,12 @@ test("logs out through Cloudflare Access", async ({ page }) => {
   const strawboar = await openPage({ page });
   // Access serves this path in production; locally it is answered here.
   await page.route("**/cdn-cgi/access/logout", (route) => route.fulfill({ body: "logged out" }));
+
+  // The button of an open menu closes it instead of opening it again.
+  await strawboar.getMenuButton().click();
+  await expect(strawboar.getMenu()).toBeVisible();
+  await strawboar.getMenuButton().click();
+  await expect(strawboar.getMenu()).toBeHidden();
 
   await strawboar.getMenuButton().click();
   await strawboar.getMenuItem("Log out").click();

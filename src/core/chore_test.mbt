@@ -491,6 +491,30 @@ test "validate monthly" {
 }
 
 ///|
+test "a monthly chore is not soon right after it is done" {
+  let input : @core.ChoreInput = {
+    title: "Rent",
+    description: "",
+    repeat: monthly(),
+    next_due: Some(date("2027-01-31")),
+    labels: [],
+  }
+  // Done on its due day, it is due in the shortest month next.
+  let valid = Array::makei(32, lead_days => monthly(day=31, lead_days~)).filter(repeat => {
+      validation_message({ ..input, repeat, }) == "ok: Rent "
+    },
+  )
+  assert_true(valid.length() > 0)
+  let soon = valid.filter(repeat => {
+    let done = chore(repeat~, next_due="2027-01-31").complete(
+      date("2027-01-31"),
+    )
+    urgency_label(done, "2027-01-31") == "soon"
+  })
+  assert_true(soon.is_empty(), msg="lead days that are always soon are valid")
+}
+
+///|
 test "dashboard sorts monthly chores by the approximate interval" {
   let chores = [
     chore(id=1, title="weekly", interval_days=7, next_due="2026-10-12"),

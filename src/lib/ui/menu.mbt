@@ -21,8 +21,6 @@ fn menu_items(menu : @dom.Node) -> Array[@dom.Node] {
 
 ///|
 /// Whether the menu was open when the pointer went down on its button.
-/// The popover is closed by then as the button is outside of it, so the
-/// click must not open it again.
 fn was_open(trigger : @dom.Node) -> Bool {
   trigger.attribute("data-was-open") == Some("true")
 }

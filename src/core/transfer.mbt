@@ -167,7 +167,6 @@ pub fn ImportPlan::new(
     )
   }
   let labels = definitions.labels.mapi((i, input) => {
-    // Duplicates within the import are checked below, so only the format is checked here.
     input.validate([]) catch {
       ValidationError(message) =>
         raise ValidationError("Label #\{i + 1}: \{message}")

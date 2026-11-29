@@ -55,7 +55,6 @@ pub fn[C : @html.IsChildren] tab(
       .role("tab")
       .aria_selected(selected.to_string())
       .aria_controls(controls)
-      // Only the selected tab is in the tab order; the arrow keys reach the others.
       .tabindex(if selected { 0 } else { -1 }),
     style~,
     children,

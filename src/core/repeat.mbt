@@ -107,7 +107,6 @@ fn Repeat::validate(self : Repeat) -> Unit raise ValidationError {
       guard day is (1..<=31) else {
         raise ValidationError("Day must be between 1 and 31.")
       }
-      // Shorter than the shortest interval, so that it is not always soon.
       let max_lead_days = months * 28 - 1
       guard lead_days >= 0 && lead_days <= max_lead_days else {
         raise ValidationError(

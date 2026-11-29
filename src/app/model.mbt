@@ -134,8 +134,6 @@ fn Editor::input(
   labels : Array[@core.Label],
   chores : Array[@core.Chore],
 ) -> @core.ChoreInput raise @core.ValidationError {
-  // The due date of an existing chore follows its completions, unless it is
-  // due once.
   let next_due = match (self.id, self.repeat) {
     (Some(_), AfterDone | Monthly) => None
     (None, _) | (_, Once) =>

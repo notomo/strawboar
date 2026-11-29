@@ -282,7 +282,6 @@ fn recent_view(
     Some(recent_caption(today)),
     ul(
       style=[list_style()],
-      // A chore can be done more than once in these days, so the key is the completion.
       keyed(
         @core.recent_monthly_first(recent, model.chores),
         done => "completion-\{done.completion_id}",

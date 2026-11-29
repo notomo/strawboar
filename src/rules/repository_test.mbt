@@ -55,3 +55,14 @@ test "the commit-msg hook finds the same Japanese characters as the rule" {
     msg="Make the ranges of .githooks/commit-msg the same as @rules.japanese_ranges",
   )
 }
+
+///|
+test "lib/html takes no attribute or event name from outside" {
+  let mbti = @fs.read_file_to_string("src/lib/html/pkg.generated.mbti")
+  @rules.assert_none(
+    ["Attrs::attr(", "Attrs::flag(", "Attrs::on("].filter(name => {
+      mbti.contains("fn \{name}")
+    }),
+    reason="An attribute name from outside could be an event handler (onclick) or a URL (href) taking user data, so add a helper with a fixed name instead",
+  )
+}
