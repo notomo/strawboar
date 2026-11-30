@@ -115,7 +115,7 @@ fn header_view(model : Model, store : Store) -> Html {
 ///|
 fn filtered(
   model : Model,
-  today : @core.Date,
+  today : @schedule.Date,
 ) -> (@core.Dashboard, Array[@core.RecentDone]) {
   let chores = match model.label_filter {
     Some(id) => model.chores.filter(chore => chore.has_label(id))

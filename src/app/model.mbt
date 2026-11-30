@@ -83,7 +83,7 @@ struct Undo {
 #derive(Eq)
 struct Model {
   load : Load
-  today : @core.Date?
+  today : @schedule.Date?
   labels : Array[@core.Label]
   chores : Array[@core.Chore]
   recent : Array[@core.RecentDone]
@@ -119,7 +119,7 @@ fn Editor::input(
     (Some(_), AfterDone | Monthly) => None
     (None, _) | (_, Once) =>
       Some(
-        @core.Date::parse(self.next_due) catch {
+        @schedule.Date::parse(self.next_due) catch {
           _ => raise ValidationError("Next due must be a date.")
         },
       )
@@ -133,7 +133,7 @@ fn Editor::input(
     }
     n
   }
-  let repeat : @core.Repeat = match self.repeat {
+  let repeat : @schedule.Repeat = match self.repeat {
     AfterDone =>
       AfterDone(number(self.interval, "Interval must be a number of days."))
     Monthly =>

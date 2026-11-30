@@ -34,6 +34,9 @@ jobs:
 
       - run: node --run check
       - run: node --run test
+      - name: Install Z3, the SMT solver of moon prove (4.8.12 on Ubuntu 24.04, as recognized by the Why3 bundled with moon)
+        run: sudo apt-get update && sudo apt-get install -y z3
+      - run: node --run prove
       - run: node --run db:seed:check
       - run: cp .dev.vars.example .dev.vars
       - run: node --run test:e2e

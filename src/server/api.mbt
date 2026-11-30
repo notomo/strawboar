@@ -11,8 +11,8 @@ priv suberror ApiError {
 let tokyo_offset_minutes = 540
 
 ///|
-fn today() -> @core.Date {
-  @core.Date::from_unix_seconds(
+fn today() -> @schedule.Date {
+  @schedule.Date::from_unix_seconds(
     @web.now_seconds(),
     offset_minutes=tokyo_offset_minutes,
   )

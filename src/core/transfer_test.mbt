@@ -2,7 +2,7 @@
 fn definition(
   title : String,
   interval_days~ : Int32 = 7,
-  repeat? : @core.Repeat,
+  repeat? : @schedule.Repeat,
   next_due? : String,
   description~ : String = "",
   labels~ : Array[String] = [],

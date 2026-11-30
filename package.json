@@ -4,10 +4,11 @@
   "type": "module",
   "scripts": {
     "setup": "git config --local include.path ../.gitconfig",
-    "check_all": "node --run format && node --run check && node --run test && node --run db:seed:check && node --run test:e2e",
+    "check_all": "node --run format && node --run check && node --run test && node --run prove && node --run db:seed:check && node --run test:e2e",
     "check": "moon check && moon fmt --check && tsc",
     "format": "moon fmt",
     "test": "moon test --target js",
+    "prove": "moon prove",
     "test:e2e": "playwright test",
     "build": "cf build",
     "icons": "node src/app/icon/generate.mjs",

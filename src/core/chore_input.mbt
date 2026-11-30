@@ -26,7 +26,7 @@ pub impl @json.FromJson for ChoreInput with fn from_json(json, path) {
   {
     title,
     description: read_description(json, path),
-    repeat: Repeat::read_json(json, path),
+    repeat: read_repeat(json, path),
     next_due: read_next_due(json, path),
     labels: @json.from_json(labels, path=path.add_key("labels")),
   }
@@ -40,7 +40,7 @@ fn chore_json(
   next_due~ : Date?,
   labels~ : Json,
 ) -> Json {
-  let (repeat_key, repeat_value) = repeat.json_field()
+  let (repeat_key, repeat_value) = repeat_json_field(repeat)
   let json : Map[String, Json] = { "title": Json(title) }
   if description != "" {
     json["description"] = Json(description)
@@ -123,7 +123,7 @@ pub fn ChoreInput::validate(
     raise ValidationError("A chore titled \{title} already exists.")
   }
   let description = validate_description(self.description)
-  self.repeat.validate()
+  validate_repeat(self.repeat)
   let ids = validate_labels(self.labels)
   guard ids.iter().all(id => labels.iter().any(label => label.id == id)) else {
     raise ValidationError("Unknown label.")

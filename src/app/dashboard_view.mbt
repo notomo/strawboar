@@ -13,7 +13,7 @@ fn tab_id(tab : Tab) -> String {
 }
 
 ///|
-fn tabs_view(model : Model, today : @core.Date, store : Store) -> Html {
+fn tabs_view(model : Model, today : @schedule.Date, store : Store) -> Html {
   let (dashboard, recent) = filtered(model, today)
   @ui.tabs_list(
     aria_label="Chores",
@@ -93,7 +93,7 @@ fn chore_panel(
 }
 
 ///|
-fn recent_caption(today : @core.Date) -> String {
+fn recent_caption(today : @schedule.Date) -> String {
   let from = today.add_days(1 - @core.RECENT_DAYS)
   "\{short_date(from)} – \{short_date(today)}"
 }
@@ -178,7 +178,7 @@ fn title_text(title : String, labels : Array[@core.Label]) -> Html {
 fn chore_row(
   chore : @core.Chore,
   labels : Array[@core.Label],
-  today : @core.Date,
+  today : @schedule.Date,
   state : RowState,
   completing : Bool,
   store : Store,
@@ -226,7 +226,7 @@ fn dated_row(
   chore_id : Int32,
   title : String,
   labels : Array[@core.Label],
-  date : @core.Date,
+  date : @schedule.Date,
   state : RowState,
   store : Store,
 ) -> Html {
@@ -243,7 +243,7 @@ fn dated_row(
 }
 
 ///|
-fn date_text(date : @core.Date) -> Html {
+fn date_text(date : @schedule.Date) -> Html {
   span(
     style=["font-size:0.9375rem;flex-shrink:0", number_style],
     short_date(date),
@@ -254,7 +254,7 @@ fn date_text(date : @core.Date) -> Html {
 fn recent_view(
   recent : Array[@core.RecentDone],
   model : Model,
-  today : @core.Date,
+  today : @schedule.Date,
   store : Store,
 ) -> Html {
   tab_panel(

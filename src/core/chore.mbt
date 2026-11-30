@@ -30,12 +30,7 @@ pub fn Chore::days_left(self : Chore, today : Date) -> Int32 {
 
 ///|
 pub fn Chore::urgency(self : Chore, today : Date) -> Urgency {
-  let days_left = self.days_left(today)
-  let soon = match self.repeat {
-    AfterDone(days) => days_left * 5 <= days
-    Monthly({ lead_days, .. }) | Once(lead_days~) => days_left <= lead_days
-  }
-  match soon {
+  match self.repeat.is_soon(self.days_left(today)) {
     true => Soon
     false => Later
   }
@@ -71,11 +66,7 @@ pub fn Chore::complete(self : Chore, today : Date) -> Chore {
   {
     ..self,
     last_done: Some(today),
-    next_due: match self.repeat {
-      AfterDone(days) => today.add_days(days)
-      Monthly({ months, day, .. }) => self.next_due.add_months(months, day~)
-      Once(..) => self.next_due
-    },
+    next_due: self.repeat.next_due_after_done(self.next_due, today),
   }
 }
 
@@ -154,7 +145,7 @@ pub fn Dashboard::new(chores : Array[Chore], today : Date) -> Dashboard {
 
 ///|
 pub impl ToJson for Chore with fn to_json(self) {
-  let (repeat_key, repeat_value) = self.repeat.json_field()
+  let (repeat_key, repeat_value) = repeat_json_field(self.repeat)
   let json : Map[String, Json] = {
     "id": Json(self.id),
     "title": Json(self.title),
@@ -187,7 +178,7 @@ pub impl @json.FromJson for Chore with fn from_json(json, path) {
     id: id.to_int(),
     title,
     description: read_description(json, path),
-    repeat: Repeat::read_json(json, path),
+    repeat: read_repeat(json, path),
     next_due: @json.from_json(next_due, path=path.add_key("next_due")),
     last_done: match last_done {
       Null => None

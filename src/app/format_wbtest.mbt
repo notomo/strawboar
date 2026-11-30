@@ -1,6 +1,6 @@
 ///|
-fn test_date(s : String) -> @core.Date {
-  @core.Date::parse(s) catch {
+fn test_date(s : String) -> @schedule.Date {
+  @schedule.Date::parse(s) catch {
     _ => abort("invalid date: \{s}")
   }
 }

@@ -35,9 +35,10 @@ fn uses_ffi(
 ///|
 fn dependency_rule(pkg : String, dep : String, dep_uses_ffi~ : Bool) -> String? {
   match pkg {
-    "core" if dep == "app" || dep == "server" || dep_uses_ffi =>
+    _ if (pkg == "core" || pkg.has_prefix("core/")) &&
+      (dep == "app" || dep == "server" || dep_uses_ffi) =>
       Some(
-        "core is pure (no JS FFI, also through its dependencies) and shared by app and server",
+        "core and its packages are pure (no JS FFI, also through their dependencies) and shared by app and server",
       )
     "app" if dep == "server" || dep == "lib/cloudflare" =>
       Some("app runs in the browser, not on the Worker")
@@ -114,7 +115,7 @@ priv enum CommentSyntax {
 
 ///|
 let comment_syntaxes : Array[(CommentSyntax, Array[String])] = [
-  (Slashes, [".mbt", ".pkg", ".ts", ".js", ".mjs", ".css"]),
+  (Slashes, [".mbt", ".mbtp", ".pkg", ".ts", ".js", ".mjs", ".css"]),
   (Markup, [".html", ".svg"]),
   (DoubleDash, [".sql"]),
   (Hash, [".yaml", ".example", ".gitignore", ".gitconfig", ".githooks/"]),

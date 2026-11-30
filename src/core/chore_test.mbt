@@ -1,6 +1,6 @@
 ///|
-fn date(s : String) -> @core.Date {
-  @core.Date::parse(s) catch {
+fn date(s : String) -> @schedule.Date {
+  @schedule.Date::parse(s) catch {
     _ => abort("invalid date: \{s}")
   }
 }
@@ -10,7 +10,7 @@ fn chore(
   id~ : Int32 = 1,
   title~ : String = "chore",
   interval_days~ : Int32 = 10,
-  repeat? : @core.Repeat,
+  repeat? : @schedule.Repeat,
   next_due~ : String = "2026-09-24",
   last_done? : String,
   description~ : String = "",
@@ -71,7 +71,7 @@ fn edit_input(interval_days : Int32) -> @core.ChoreInput {
 }
 
 ///|
-fn edit_repeat(repeat : @core.Repeat) -> @core.ChoreInput {
+fn edit_repeat(repeat : @schedule.Repeat) -> @core.ChoreInput {
   { title: "edited", description: "", repeat, next_due: None, labels: [1], }
 }
 
@@ -404,7 +404,7 @@ fn monthly(
   months~ : Int32 = 1,
   day~ : Int32 = 28,
   lead_days~ : Int32 = 7,
-) -> @core.Repeat {
+) -> @schedule.Repeat {
   Monthly({ months, day, lead_days, })
 }
 
@@ -692,5 +692,5 @@ test "dashboard puts chores due once first, by due date" {
 
 ///|
 test "a chore due once is a day apart" {
-  inspect(@core.Repeat::Once(lead_days=3).approx_days(), content="1")
+  inspect(@schedule.Repeat::Once(lead_days=3).approx_days(), content="1")
 }

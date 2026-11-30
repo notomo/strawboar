@@ -84,7 +84,12 @@ pub fn Date::ymd(self : Date) -> (Int32, Int32, Int32) {
 }
 
 ///|
-pub fn Date::add_days(self : Date, days : Int32) -> Date {
+pub fn Date::add_days(
+  self : Date,
+  days : Int32,
+) -> Date where {
+  proof_ensure: result => result.days_since_1970 == self.days_since_1970 + days,
+} {
   { days_since_1970: self.days_since_1970 + days, }
 }
 
@@ -109,7 +114,24 @@ pub fn Date::add_months(self : Date, months : Int32, day~ : Int32) -> Date {
 }
 
 ///|
-pub fn Date::days_until(self : Date, other : Date) -> Int32 {
+fn Date::add_months_unproved(
+  self : Date,
+  months : Int32,
+  day : Int32,
+) -> Date where {
+  proof_axiomatized: true,
+  proof_ensure: result => result.days_since_1970 == result.days_since_1970,
+} {
+  self.add_months(months, day~)
+}
+
+///|
+pub fn Date::days_until(
+  self : Date,
+  other : Date,
+) -> Int32 where {
+  proof_ensure: result => result == other.days_since_1970 - self.days_since_1970,
+} {
   other.days_since_1970 - self.days_since_1970
 }
 
@@ -138,8 +160,17 @@ pub fn Weekday::label(self : Weekday) -> String {
 }
 
 ///|
+fn weekday_index(
+  days_since_1970 : Int32,
+) -> Int32 where {
+  proof_ensure: result => 0 <= result && result <= 6,
+} {
+  (days_since_1970 % 7 + 11) % 7
+}
+
+///|
 pub fn Date::weekday(self : Date) -> Weekday {
-  match (self.days_since_1970 % 7 + 11) % 7 {
+  match weekday_index(self.days_since_1970) {
     0 => Sun
     1 => Mon
     2 => Tue

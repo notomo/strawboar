@@ -1,59 +1,12 @@
 ///|
-#derive(Eq, ToJson, FromJson)
-pub(all) struct Monthly {
-  months : Int32
-  day : Int32
-  lead_days : Int32
-}
-
-///|
-pub extend Monthly with Eq::{equal, not_equal}
-
-///|
-pub extend Monthly with ToJson::{to_json}
-
-///|
-pub extend Monthly with @json.FromJson::{from_json}
-
-///|
-#derive(Eq)
-pub(all) enum Repeat {
-  AfterDone(Int32)
-  Monthly(Monthly)
-  Once(lead_days~ : Int32)
-}
-
-///|
-pub extend Repeat with Eq::{equal, not_equal}
+using @schedule {type Date, type Repeat}
 
 ///|
 pub const MAX_INTERVAL_MONTHS : Int32 = 120
 
 ///|
-pub fn Repeat::approx_days(self : Repeat) -> Int32 {
-  match self {
-    AfterDone(days) => days
-    Monthly({ months, .. }) => months * 30
-    Once(..) => 1
-  }
-}
-
-///|
-pub fn Repeat::is_once(self : Repeat) -> Bool {
-  self is Once(..)
-}
-
-///|
-pub fn Repeat::align(self : Repeat, date : Date) -> Date {
-  match self {
-    AfterDone(_) | Once(..) => date
-    Monthly({ day, .. }) => date.add_months(0, day~)
-  }
-}
-
-///|
-fn Repeat::json_field(self : Repeat) -> (String, Json) {
-  match self {
+fn repeat_json_field(repeat : Repeat) -> (String, Json) {
+  match repeat {
     AfterDone(days) => ("interval_days", Json(days))
     Monthly(monthly) => ("monthly", monthly.to_json())
     Once(lead_days~) => ("once", { "lead_days": Json(lead_days) })
@@ -61,7 +14,7 @@ fn Repeat::json_field(self : Repeat) -> (String, Json) {
 }
 
 ///|
-fn Repeat::read_json(
+fn read_repeat(
   json : Json,
   path : @json.JsonPath,
 ) -> Repeat raise @json.JsonDecodeError {
@@ -79,8 +32,8 @@ fn Repeat::read_json(
 }
 
 ///|
-fn Repeat::validate(self : Repeat) -> Unit raise ValidationError {
-  match self {
+fn validate_repeat(repeat : Repeat) -> Unit raise ValidationError {
+  match repeat {
     AfterDone(days) => validate_interval(days)
     Monthly({ months, day, lead_days, }) => {
       guard months is (1..<=MAX_INTERVAL_MONTHS) else {

@@ -36,7 +36,7 @@ fn first_row(rows : Json) -> Json? {
 }
 
 ///|
-fn date_param(date : @core.Date?) -> @cloudflare.D1Param {
+fn date_param(date : @schedule.Date?) -> @cloudflare.D1Param {
   match date {
     Some(date) => Text(date.to_string())
     None => Null
@@ -49,7 +49,7 @@ fn labels_param(labels : Array[Int32]) -> @cloudflare.D1Param {
 }
 
 ///|
-fn repeat_params(repeat : @core.Repeat) -> Array[@cloudflare.D1Param] {
+fn repeat_params(repeat : @schedule.Repeat) -> Array[@cloudflare.D1Param] {
   match repeat {
     AfterDone(days) => [Integer(days), Null, Null, Null, Null]
     Monthly({ months, day, lead_days, }) =>
@@ -91,7 +91,7 @@ async fn find_chore(db : @cloudflare.D1Database, id : Int32) -> @core.Chore {
 async fn insert_chore(
   db : @cloudflare.D1Database,
   input : @core.ChoreInput,
-  next_due : @core.Date,
+  next_due : @schedule.Date,
 ) -> @core.Chore {
   let rows = insert_chore_statement(db, input, next_due).all()
   guard first_row(rows) is Some(row) else {
@@ -104,7 +104,7 @@ async fn insert_chore(
 fn insert_chore_statement(
   db : @cloudflare.D1Database,
   input : @core.ChoreInput,
-  next_due : @core.Date,
+  next_due : @schedule.Date,
 ) -> @cloudflare.D1PreparedStatement {
   db
   .prepare(
@@ -146,7 +146,7 @@ fn update_chore_statement(
 async fn import_definitions(
   db : @cloudflare.D1Database,
   plan : @core.ImportPlan,
-  today : @core.Date,
+  today : @schedule.Date,
 ) -> @core.ImportResult {
   batch(
     db,
@@ -205,7 +205,7 @@ async fn archive_chore(db : @cloudflare.D1Database, id : Int32) -> Unit {
 async fn complete_chore(
   db : @cloudflare.D1Database,
   id : Int32,
-  today : @core.Date,
+  today : @schedule.Date,
 ) -> @core.Completed {
   let before = find_chore(db, id)
   let after = before.complete(today)
@@ -334,7 +334,7 @@ fn decode_rows(rows : Json) -> Array[Json] {
 ///|
 async fn list_recent_done(
   db : @cloudflare.D1Database,
-  since : @core.Date,
+  since : @schedule.Date,
 ) -> Array[@core.RecentDone] {
   let rows = db
     .prepare(
@@ -362,7 +362,7 @@ fn decode_recent_done(row : Json) -> @core.RecentDone raise ApiError {
 ///|
 async fn delete_completions_before(
   db : @cloudflare.D1Database,
-  before : @core.Date,
+  before : @schedule.Date,
 ) -> Int32 {
   db
   .prepare(

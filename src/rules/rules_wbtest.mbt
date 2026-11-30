@@ -42,8 +42,9 @@ test "dependency_violations" {
   }
   assert_eq(
     violations({
-      "core": ["lib/pure"],
-      "app": ["core", "lib/web"],
+      "core": ["core/schedule", "lib/pure"],
+      "core/schedule": [],
+      "app": ["core", "core/schedule", "lib/web"],
       "server": ["core", "lib/web", "lib/cloudflare"],
       "lib/cloudflare": ["lib/web"],
       "lib/pure": [],
@@ -54,10 +55,13 @@ test "dependency_violations" {
   assert_eq(
     violations({
       "core": ["lib/web", "lib/text", "app"],
+      "core/schedule": ["lib/web"],
       "lib/text": ["lib/web"],
       "lib/web": [],
     }),
-    ["core -> lib/web", "core -> lib/text", "core -> app"],
+    [
+      "core -> lib/web", "core -> lib/text", "core -> app", "core/schedule -> lib/web",
+    ],
   )
   assert_eq(
     violations({
@@ -105,6 +109,10 @@ test "comment_lines counts the comment lines of each syntax" {
     #|  let url = "https://example.com"
     #|}
   inspect(comment_lines("src/a.mbt", mbt), content="2")
+  inspect(
+    comment_lines("src/a.mbtp", "// a\npredicate p() { true }"),
+    content="1",
+  )
   let ts =
     #|/**
     #| * Block

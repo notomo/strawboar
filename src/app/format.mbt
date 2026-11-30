@@ -1,5 +1,5 @@
 ///|
-fn interval_text(repeat : @core.Repeat) -> String {
+fn interval_text(repeat : @schedule.Repeat) -> String {
   match repeat {
     AfterDone(1) => "daily"
     AfterDone(7) => "weekly"
@@ -23,7 +23,10 @@ fn ordinal(n : Int32) -> String {
 }
 
 ///|
-fn last_done_text(last_done : @core.Date?, today : @core.Date) -> String {
+fn last_done_text(
+  last_done : @schedule.Date?,
+  today : @schedule.Date,
+) -> String {
   match last_done {
     None => "never"
     Some(date) =>
@@ -36,14 +39,14 @@ fn last_done_text(last_done : @core.Date?, today : @core.Date) -> String {
 }
 
 ///|
-fn short_date(date : @core.Date) -> String {
+fn short_date(date : @schedule.Date) -> String {
   let (_, month, day) = date.ymd()
   let pad = (n : Int32) => if n < 10 { "0\{n}" } else { n.to_string() }
   "\{pad(month)}/\{pad(day)}"
 }
 
 ///|
-fn long_date(date : @core.Date) -> String {
+fn long_date(date : @schedule.Date) -> String {
   "\{date} (\{date.weekday().label()})"
 }
 

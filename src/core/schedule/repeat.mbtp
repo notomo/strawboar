@@ -1,0 +1,15 @@
+predicate valid_repeat(r : Repeat) {
+  match r {
+    AfterDone(days) => 1 <= days
+    Monthly(m) => (1 <= m.months) && (0 <= m.lead_days)
+    _ => 0 <= r.once_lead_days()
+  }
+}
+
+predicate next_due_after_done_ok(r : Repeat, due : Date, done_on : Date, result : Date) {
+  match r {
+    AfterDone(_) => done_on.days_since_1970 < result.days_since_1970
+    Monthly(_) => true
+    _ => result.days_since_1970 == due.days_since_1970
+  }
+}

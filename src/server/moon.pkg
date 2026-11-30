@@ -1,5 +1,6 @@
 import {
   "internal/strawboar/core",
+  "internal/strawboar/core/schedule",
   "internal/strawboar/lib/cloudflare",
   "internal/strawboar/lib/web",
   "moonbitlang/core/async/js_async",

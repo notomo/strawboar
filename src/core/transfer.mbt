@@ -32,7 +32,7 @@ pub impl @json.FromJson for ChoreDefinition with fn from_json(json, path) {
   {
     title,
     description: read_description(json, path),
-    repeat: Repeat::read_json(json, path),
+    repeat: read_repeat(json, path),
     next_due: read_next_due(json, path),
     labels: @json.from_json(labels, path=path.add_key("labels")),
   }
@@ -51,7 +51,7 @@ fn ChoreDefinition::validate(
 ) -> ChoreDefinition raise ValidationError {
   let title = validate_title(self.title)
   let description = validate_description(self.description)
-  self.repeat.validate()
+  validate_repeat(self.repeat)
   let labels = validate_labels(self.labels.map(name => name.trim().to_owned()))
   labels.each(name => {
     guard label_names.contains(name) else {

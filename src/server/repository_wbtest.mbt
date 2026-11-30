@@ -102,7 +102,7 @@ test "decode_chore errors" {
 
 ///|
 test "repeat_params" {
-  let show = (repeat : @core.Repeat) => {
+  let show = (repeat : @schedule.Repeat) => {
     repeat_params(repeat).map(param => {
       match param {
         Text(value) => value
@@ -112,7 +112,11 @@ test "repeat_params" {
     })
   }
   assert_eq(show(AfterDone(7)), ["7", "null", "null", "null", "null"])
-  let monthly : @core.Repeat = Monthly({ months: 2, day: 27, lead_days: 21, })
+  let monthly : @schedule.Repeat = Monthly({
+    months: 2,
+    day: 27,
+    lead_days: 21,
+  })
   assert_eq(show(monthly), [
     monthly.approx_days().to_string(),
     "2",
