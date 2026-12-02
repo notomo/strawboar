@@ -36,16 +36,18 @@ fn view(model : Model, store : Store) -> Html {
       "height:100dvh;display:flex;flex-direction:column;background:var(--ui-background);color:var(--ui-foreground)",
     ],
     [
-      div(style=["flex-shrink:0;padding:0 1rem"], [sticky_view(model, store)]),
       div(
         id="dashboard",
         style=["flex:1;min-height:0;overflow-y:auto;padding:0 1rem"],
-        div(
-          style=[
-            "box-sizing:border-box;max-width:40rem;margin:0 auto;padding:1rem 0 1.25rem",
-          ],
-          content_view(model, store),
-        ),
+        [
+          sticky_view(model, store),
+          div(
+            style=[
+              "box-sizing:border-box;max-width:40rem;margin:0 auto;padding:1rem 0 1.25rem",
+            ],
+            content_view(model, store),
+          ),
+        ],
       ),
       backdrop_view(model.panel_open, store),
       panel_view(model.panel, model.labels, store),
@@ -59,7 +61,7 @@ fn view(model : Model, store : Store) -> Html {
 fn sticky_view(model : Model, store : Store) -> Html {
   div(
     style=[
-      "box-sizing:border-box;max-width:40rem;margin:0 auto;position:relative;z-index:12;display:flex;flex-direction:column;gap:0.75rem;padding:1.25rem 0 0.75rem;border-bottom:1px solid var(--ui-input);box-shadow:0 8px 12px -8px rgb(0 0 0 / 0.8);background:var(--ui-background)",
+      "box-sizing:border-box;max-width:40rem;margin:0 auto;position:sticky;top:0;z-index:12;display:flex;flex-direction:column;gap:0.75rem;padding:1.25rem 0 0.75rem;border-bottom:1px solid var(--ui-input);box-shadow:0 8px 12px -8px rgb(0 0 0 / 0.8);background:var(--ui-background)",
     ],
     [
       header_view(model, store),
