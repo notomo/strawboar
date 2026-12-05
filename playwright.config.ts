@@ -30,7 +30,7 @@ export default defineConfig({
   webServer: projects.map(({ name, port }, i) => ({
     command: [
       ...(i === 0 ? ["node --run e2e:prepare", ...projects.map((p) => `cp -r ${e2eDir}/template ${e2eDir}/${p.name}`)] : []),
-      `npx vite preview --port ${port} --strictPort`,
+      `npx vite preview --port ${port} --strictPort --bypass-lock`,
     ].join(" && "),
     env: { STRAWBOAR_STATE_DIR: `${e2eDir}/${name}` },
     url: `${baseURL(port)}/api/chores`,
