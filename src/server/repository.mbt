@@ -208,6 +208,9 @@ async fn complete_chore(
   today : @schedule.Date,
 ) -> @core.Completed {
   let before = find_chore(db, id)
+  guard before.can_complete(today) else {
+    raise BadRequest("A monthly chore can be done only when it is due soon.")
+  }
   let after = before.complete(today)
   let unchanged = "id = ? AND next_due = ? AND archived = 0"
   let unchanged_params : Array[@cloudflare.D1Param] = [

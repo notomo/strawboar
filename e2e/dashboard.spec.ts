@@ -435,7 +435,7 @@ function nextMonthShortDate(iso: string): string {
   return `${pad(nextMonth)}/${pad(Math.min(day, lastDay))}`;
 }
 
-test("keeps a monthly chore on its day", async ({ page }, testInfo) => {
+test("keeps a monthly chore on its day", async ({ page, request }, testInfo) => {
   const title = uniqueTitle(testInfo, "Pay rent");
   const firstDue = isoDate(10);
   const strawboar = await openPage({ page });
@@ -461,6 +461,28 @@ test("keeps a monthly chore on its day", async ({ page }, testInfo) => {
   await expect(strawboar.getEditor()).toBeHidden();
   await strawboar.openLater();
   await expect(strawboar.getLaterRow(title)).toContainText(shortDate(10));
+
+  await test.step("it cannot be done from Later, as that would skip a month", async () => {
+    await expect(strawboar.getDoneButton(title)).toHaveCount(0);
+    const { chores } = (await (await request.get("/api/chores")).json()) as { chores: { id: number; title: string }[] };
+    const chore = chores.find((chore) => chore.title === title)!;
+    expect((await request.post(`/api/chores/${chore.id}/complete`)).status()).toBe(400);
+  });
+});
+
+test("does a chore ahead of time from Later", async ({ page }, testInfo) => {
+  const title = uniqueTitle(testInfo, "Buy a gift");
+  const strawboar = await openPage({ page });
+  await strawboar.addOnceChore(title, { due: isoDate(10), leadDays: "3" });
+  await strawboar.openLater();
+
+  await strawboar.complete(title);
+
+  await expect(strawboar.getUndoToast()).toContainText(`Done: ${title}`);
+  await expect(strawboar.getLaterRow(title)).toHaveCount(0);
+  await strawboar.reload();
+  await strawboar.openRecent();
+  await expect(strawboar.getRecentRow(title)).toBeVisible();
 });
 
 test("finishes a chore due once and brings it back", async ({ page }, testInfo) => {

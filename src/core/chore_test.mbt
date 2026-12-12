@@ -66,6 +66,22 @@ test "complete" {
 }
 
 ///|
+test "a chore can be done ahead of time, except a monthly one, which would skip a month" {
+  let today = date("2026-09-24")
+  assert_true(
+    chore(interval_days=7, next_due="2026-10-20").can_complete(today),
+    msg="an interval chore starts its interval again from today",
+  )
+  assert_true(
+    chore(repeat=Once(lead_days=3), next_due="2026-10-20").can_complete(today),
+    msg="a chore due once is just over",
+  )
+  let monthly : @schedule.Repeat = Monthly({ months: 1, day: 20, lead_days: 7, })
+  assert_false(chore(repeat=monthly, next_due="2026-10-20").can_complete(today))
+  assert_true(chore(repeat=monthly, next_due="2026-09-30").can_complete(today))
+}
+
+///|
 fn edit_input(interval_days : Int32) -> @core.ChoreInput {
   edit_repeat(AfterDone(interval_days))
 }

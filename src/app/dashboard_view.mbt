@@ -210,15 +210,55 @@ fn chore_row(
         ],
       ),
     ]),
-    @ui.button(
-      variant=Outline,
-      disabled=completing,
-      on_click=() => store.complete(chore.id),
-      attrs=@html.Attrs::build().aria_label("Done: \{chore.title}"),
-      style=["flex-shrink:0;margin-right:0.25rem"],
-      "✓ Done",
-    ),
+    done_button(chore, completing, store),
   ])
+}
+
+///|
+fn done_button(chore : @core.Chore, completing : Bool, store : Store) -> Html {
+  @ui.button(
+    variant=Outline,
+    disabled=completing,
+    on_click=() => store.complete(chore.id),
+    attrs=@html.Attrs::build().aria_label("Done: \{chore.title}"),
+    style=["flex-shrink:0;margin-right:0.25rem"],
+    "✓ Done",
+  )
+}
+
+///|
+fn later_row(
+  chore : @core.Chore,
+  labels : Array[@core.Label],
+  today : @schedule.Date,
+  state : RowState,
+  completing : Bool,
+  store : Store,
+) -> Html {
+  card(state, [
+    edit_area(chore.id, state, store, [
+      date_line(chore.title, labels, chore.next_due),
+    ]),
+    if chore.can_complete(today) {
+      done_button(chore, completing, store)
+    } else {
+      @html.nothing
+    },
+  ])
+}
+
+///|
+fn date_line(
+  title : String,
+  labels : Array[@core.Label],
+  date : @schedule.Date,
+) -> Html {
+  div(
+    style=[
+      "display:flex;align-items:baseline;justify-content:space-between;gap:0.75rem",
+    ],
+    [title_text(title, labels), date_text(date)],
+  )
 }
 
 ///|
@@ -231,14 +271,7 @@ fn dated_row(
   store : Store,
 ) -> Html {
   card(state, [
-    edit_area(chore_id, state, store, [
-      div(
-        style=[
-          "display:flex;align-items:baseline;justify-content:space-between;gap:0.75rem",
-        ],
-        [title_text(title, labels), date_text(date)],
-      ),
-    ]),
+    edit_area(chore_id, state, store, [date_line(title, labels, date)]),
   ])
 }
 

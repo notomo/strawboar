@@ -156,12 +156,12 @@ fn content_view(model : Model, store : Store) -> Html {
             })
           Later =>
             chore_panel(Later, dashboard.later, chore => {
-              dated_row(
-                chore.id,
-                chore.title,
+              later_row(
+                chore,
                 labels_of(chore),
-                chore.next_due,
+                today,
                 state_of(chore),
+                model.completing.contains(chore.id),
                 store,
               )
             })

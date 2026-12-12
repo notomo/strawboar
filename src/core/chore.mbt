@@ -37,6 +37,15 @@ pub fn Chore::urgency(self : Chore, today : Date) -> Urgency {
 }
 
 ///|
+pub fn Chore::can_complete(self : Chore, today : Date) -> Bool {
+  match (self.urgency(today), self.repeat) {
+    (Soon, _) => true
+    (Later, Monthly(_)) => false
+    (Later, AfterDone(_) | Once(..)) => true
+  }
+}
+
+///|
 fn Chore::compare_due(self : Chore, other : Chore) -> Int32 {
   match self.next_due.compare(other.next_due) {
     0 => self.title.compare(other.title)
