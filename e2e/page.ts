@@ -91,7 +91,7 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
     getDeleteLabelButton: () => editor.getByRole("button", { name: "Delete" }),
     getLabelFormError: () => editor.locator("#label-form-error"),
 
-    getDefinitionsInput: () => editor.getByLabel("Labels and chores (JSON)"),
+    getDefinitionsInput: () => editor.getByLabel("Definitions"),
     getImportButton: () => editor.getByRole("button", { name: "Import", exact: true }),
     getTransferError: () => editor.locator("#transfer-error"),
 

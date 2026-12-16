@@ -6,12 +6,7 @@ fn labels_content(
 ) -> Array[Html] {
   let is_new = form.id is None
   [
-    @ui.dialog_header([
-      @ui.dialog_title(id="panel-title", "Labels"),
-      @ui.dialog_description(
-        "Labels are shared by chores. Pick a label to edit it.",
-      ),
-    ]),
+    @ui.dialog_header([@ui.dialog_title(id="panel-title", "Labels")]),
     if labels.is_empty() {
       @html.nothing
     } else {

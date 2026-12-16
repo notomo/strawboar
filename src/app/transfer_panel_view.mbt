@@ -8,9 +8,6 @@ fn transfer_content(transfer : Transfer, store : Store) -> Array[Html] {
         style=["outline:none"],
         "Import / Export",
       ),
-      @ui.dialog_description(
-        "Copy the labels and chores below to export them. To import, edit or paste them and press Import: labels with the same name and chores with the same title are updated, and others are added.",
-      ),
     ]),
     @html.form(
       on_submit=() => store.import_definitions(),
@@ -20,7 +17,7 @@ fn transfer_content(transfer : Transfer, store : Store) -> Array[Html] {
       [
         field_view(
           "chore-definitions",
-          "Labels and chores (JSON)",
+          "Definitions",
           @ui.textarea(
             id="chore-definitions",
             value=transfer.text,
