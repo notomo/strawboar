@@ -276,7 +276,7 @@ fn Model::open_transfer(self : Model) -> Model {
 }
 
 ///|
-fn Model::submit_import(self : Model) -> (Model, String?) {
+fn Model::submit_import(self : Model) -> (Model, Confirm?) {
   guard self.panel is Some(Transfer(transfer)) && self.today is Some(_) else {
     return (self, None)
   }
@@ -286,10 +286,12 @@ fn Model::submit_import(self : Model) -> (Model, String?) {
     ValidationError(error) =>
       (self.edit_transfer(transfer => { ..transfer, error, }), None)
   } noraise {
-    _ =>
+    plan =>
       (
         self.edit_transfer(transfer => { ..transfer, error: "", }),
-        Some(transfer.text),
+        Some(
+          ConfirmImport(transfer.text, plan.preview(self.labels, self.chores)),
+        ),
       )
   }
 }

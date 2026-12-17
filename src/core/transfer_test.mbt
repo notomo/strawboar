@@ -289,3 +289,41 @@ test "once definitions" {
     ),
   )
 }
+
+///|
+test "import preview lists only what the import changes" {
+  let labels = [label(1, "bath", color=Blue), label(2, "weekly", color=Red)]
+  let chores = [
+    chore(id=1, title="Clean bath", interval_days=7, labels=[2, 1]),
+    chore(id=2, title="Descale kettle", interval_days=30, labels=[2]),
+    chore(id=3, title="Wash car", interval_days=14),
+  ]
+  let plan = @core.ImportPlan::new(
+    labels,
+    definitions(
+      labels=[
+        { name: "bath", color: Blue, },
+        { name: "weekly", color: Green, },
+        { name: "kitchen", color: Teal, },
+      ],
+      [
+        definition("Clean bath", interval_days=7, next_due="2026-09-24", labels=[
+          "bath", "weekly",
+        ]),
+        definition("Descale kettle", interval_days=30, labels=["kitchen"]),
+        definition("Wash car", interval_days=10),
+        definition("Water plants", interval_days=3),
+      ],
+    ),
+  )
+  let preview = plan.preview(labels, chores)
+  assert_eq(preview.added_labels, ["kitchen"])
+  assert_eq(preview.updated_labels, ["weekly"])
+  assert_eq(preview.added_chores, ["Water plants"])
+  assert_eq(preview.updated_chores, ["Descale kettle", "Wash car"])
+  let unchanged = @core.ImportPlan::new(
+    labels,
+    @core.export_definitions(labels, chores),
+  )
+  assert_true(unchanged.preview(labels, chores).is_empty())
+}

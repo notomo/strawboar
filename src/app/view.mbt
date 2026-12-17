@@ -373,7 +373,19 @@ fn confirm_view(model : Model, store : Store) -> Html {
           )
         None => ("", "", None)
       }
+    (Some(ConfirmImport(_, preview)), _) if preview.is_empty() =>
+      ("Nothing to import", "The labels and chores are the same as now.", None)
+    (Some(ConfirmImport(text, _)), _) =>
+      (
+        "Import?",
+        "The following changes are saved.",
+        Some(("Import", () => store.import_definitions(text))),
+      )
     _ => ("", "", None)
+  }
+  let details = match model.confirm {
+    Some(ConfirmImport(_, preview)) => import_changes_view(preview)
+    _ => @html.nothing
   }
   @ui.alert_dialog(
     id=CONFIRM_ID,
@@ -387,6 +399,7 @@ fn confirm_view(model : Model, store : Store) -> Html {
         @ui.dialog_title(id="confirm-title", title),
         @ui.dialog_description(id="confirm-description", description),
       ]),
+      details,
       @ui.dialog_footer(
         match action {
           Some((text, action)) =>
@@ -403,5 +416,34 @@ fn confirm_view(model : Model, store : Store) -> Html {
         },
       ),
     ]),
+  )
+}
+
+///|
+fn import_changes_view(preview : @core.ImportPreview) -> Html {
+  let sections = [
+    ("Added labels", preview.added_labels),
+    ("Updated labels", preview.updated_labels),
+    ("Added chores", preview.added_chores),
+    ("Updated chores", preview.updated_chores),
+  ].filter(section => !section.1.is_empty())
+  div(
+    id="import-changes",
+    style=[
+      "display:flex;flex-direction:column;gap:0.75rem;max-height:50vh;overflow-y:auto;font-size:0.875rem",
+    ],
+    sections.map(section => {
+      let (heading, names) = section
+      div(attrs=@html.Attrs::build().role("group").aria_label(heading), [
+        p(
+          style=["margin:0 0 0.25rem;font-size:0.875rem;font-weight:500", muted],
+          "\{heading} (\{names.length()})",
+        ),
+        ul(
+          style=["margin:0;padding-left:1.25rem;overflow-wrap:anywhere"],
+          names.map(name => li(name)),
+        ),
+      ])
+    }),
   )
 }

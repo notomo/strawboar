@@ -70,6 +70,7 @@ enum Confirm {
   ConfirmUndoDone(Int32)
   ConfirmDeleteLabel
   ConfirmLogout
+  ConfirmImport(String, @core.ImportPreview)
 }
 
 ///|

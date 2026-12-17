@@ -105,6 +105,9 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await strawboarPage.getImportButton().click();
     },
 
+    getImportChanges: (heading: string) =>
+      confirmDialog.getByRole("group", { name: heading }).getByRole("listitem"),
+
     addChore: async (title: string, interval: string, labels: string[] = []) => {
       await strawboarPage.getAddButton().click();
       await strawboarPage.getTitleInput().fill(title);

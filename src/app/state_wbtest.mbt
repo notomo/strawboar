@@ -216,15 +216,18 @@ test "a failed label save shows the error in the panel only if it is still for t
 }
 
 ///|
-test "invalid definitions are rejected before they are sent, so that the user sees why" {
+test "invalid definitions are rejected before they are confirmed, so that the user sees why" {
   let model = test_model().open_transfer()
-  let (model, text) = model
+  let (model, confirm) = model
     .edit_transfer(transfer => { ..transfer, text: "not json", })
     .submit_import()
-  assert_true(text is None)
+  assert_true(confirm is None)
   assert_true(model.panel is Some(Transfer({ error, .. })) && error != "")
-  let (_, text) = test_model().open_transfer().submit_import()
-  assert_true(text is Some(_))
+  let (_, confirm) = test_model().open_transfer().submit_import()
+  assert_true(
+    confirm is Some(ConfirmImport(_, preview)) && preview.is_empty(),
+    msg="the exported definitions change nothing",
+  )
 }
 
 ///|

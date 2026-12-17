@@ -137,10 +137,16 @@ fn Store::delete_label(self : Store) -> Unit {
 }
 
 ///|
-fn Store::import_definitions(self : Store) -> Unit {
-  let (next, text) = self.model().submit_import()
+fn Store::preview_import(self : Store) -> Unit {
+  let (next, confirm) = self.model().submit_import()
   self.update(_ => next)
-  guard text is Some(text) else { return }
+  if confirm is Some(confirm) {
+    self.ask_confirm(confirm)
+  }
+}
+
+///|
+fn Store::import_definitions(self : Store, text : String) -> Unit {
   call(() => import_definitions(text), result => {
     match result {
       Ok(_) => {

@@ -315,6 +315,18 @@ test("exports and imports definitions", async ({ page }, testInfo) => {
       ],
     };
     await strawboar.importDefinitions(JSON.stringify(definitions));
+    await expect(strawboar.getConfirmDialog()).toBeVisible();
+    await expect(strawboar.getImportChanges("Added labels")).toHaveText(["daily", "kitchen"]);
+    await expect(strawboar.getImportChanges("Updated labels")).toHaveText(["bath"]);
+    await expect(strawboar.getImportChanges("Added chores")).toHaveText([added]);
+    await expect(strawboar.getImportChanges("Updated chores")).toHaveText([existing]);
+    await strawboar.getConfirmCancelButton().click();
+    await expect(strawboar.getConfirmDialog()).toBeHidden();
+    await expect(strawboar.getEditor(), "cancelling keeps the panel to edit the definitions").toBeVisible();
+    await expect(strawboar.getRowLabels(existing)).toHaveText(["bath"]);
+
+    await strawboar.getImportButton().click();
+    await strawboar.getConfirmButton("Import").click();
     await expect(strawboar.getEditor()).toBeHidden();
     await expect(strawboar.getRowLabels(existing)).toHaveText(["bath", "daily"]);
     await expect(strawboar.getRowLabels(existing).first()).toHaveCSS("color", "rgb(248, 113, 113)");

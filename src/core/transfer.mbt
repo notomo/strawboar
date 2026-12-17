@@ -240,3 +240,75 @@ pub extend ImportResult with ToJson::{to_json}
 
 ///|
 pub extend ImportResult with @json.FromJson::{from_json}
+
+///|
+#derive(Eq)
+pub(all) struct ImportPreview {
+  added_labels : Array[String]
+  updated_labels : Array[String]
+  added_chores : Array[String]
+  updated_chores : Array[String]
+}
+
+///|
+pub extend ImportPreview with Eq::{equal, not_equal}
+
+///|
+pub fn ImportPreview::is_empty(self : ImportPreview) -> Bool {
+  self.added_labels.is_empty() &&
+  self.updated_labels.is_empty() &&
+  self.added_chores.is_empty() &&
+  self.updated_chores.is_empty()
+}
+
+///|
+pub fn ImportPlan::preview(
+  self : ImportPlan,
+  labels : Array[Label],
+  chores : Array[Chore],
+) -> ImportPreview {
+  let updated_labels = self.label_updates
+    .filter(update => !labels.contains(update))
+    .map(label => label.name)
+  let added_chores = []
+  let updated_chores = []
+  self.chores.each(definition => {
+    match chores.iter().find_first(chore => chore.title == definition.title) {
+      None => added_chores.push(definition.title)
+      Some(chore) =>
+        if definition.changes(chore, labels) {
+          updated_chores.push(chore.title)
+        }
+    }
+  })
+  {
+    added_labels: self.label_creates.map(input => input.name),
+    updated_labels,
+    added_chores,
+    updated_chores,
+  }
+}
+
+///|
+fn ChoreDefinition::changes(
+  self : ChoreDefinition,
+  chore : Chore,
+  labels : Array[Label],
+) -> Bool {
+  let label_ids = self.labels.filter_map(name => {
+    labels.iter().find_first(label => label.name == name).map(label => label.id)
+  })
+  guard label_ids.length() == self.labels.length() else { return true }
+  let edited = chore.edit({
+    title: self.title,
+    description: self.description,
+    repeat: self.repeat,
+    next_due: self.next_due,
+    labels: label_ids,
+  })
+  let sorted = (chore : Chore) => {
+    ..chore,
+    labels: chore.labels.copy()..sort(),
+  }
+  sorted(edited) != sorted(chore)
+}
