@@ -13,6 +13,7 @@ fn Model::new() -> Model {
     undo: None,
     completing: [],
     confirm: None,
+    search: None,
     notice: "",
   }
 }
@@ -294,4 +295,61 @@ fn Model::submit_import(self : Model) -> (Model, Confirm?) {
         ),
       )
   }
+}
+
+///|
+fn Model::open_search(self : Model) -> Model {
+  match (self.load, self.today) {
+    (Ready, Some(_)) => { ..self, search: Some({ query: "", active: 0, }), }
+    _ => self
+  }
+}
+
+///|
+fn Model::close_search(self : Model) -> Model {
+  { ..self, search: None, }
+}
+
+///|
+fn Model::input_search(self : Model, query : String) -> Model {
+  match self.search {
+    Some(_) => { ..self, search: Some({ query, active: 0, }), }
+    None => self
+  }
+}
+
+///|
+fn Model::move_search(self : Model, delta : Int32) -> Model {
+  let count = self.search_results().length()
+  match self.search {
+    Some(search) if count > 0 =>
+      {
+        ..self,
+        search: Some({
+          ..search,
+          active: (search.active + delta + count) % count,
+        }),
+      }
+    _ => self
+  }
+}
+
+///|
+fn Model::select_search(self : Model, index : Int32) -> (Model, Int32?) {
+  guard self.search_results().get(index) is Some(chore) &&
+    self.today is Some(today) else {
+    return (self, None)
+  }
+  let label_filter = match self.label_filter {
+    Some(id) if !chore.has_label(id) => None
+    filter => filter
+  }
+  let tab : Tab = match chore.urgency(today) {
+    Soon => Soon
+    Later => Later
+  }
+  (
+    { ..self, search: None, label_filter, tab, }.open_chore(chore.id),
+    Some(chore.id),
+  )
 }

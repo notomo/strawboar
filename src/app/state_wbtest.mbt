@@ -236,3 +236,61 @@ test "closing the panel keeps its form, so that a late close event does not empt
   assert_false(model.panel_open)
   assert_eq(model.editor().map(editor => editor.id), Some(Some(1)))
 }
+
+///|
+test "the search moves around the results and wraps" {
+  let model = test_model().open_search().input_search("chore")
+  assert_eq(model.search.map(s => s.active), Some(0))
+  assert_eq(model.move_search(1).search.map(s => s.active), Some(1))
+  assert_eq(
+    model.move_search(-1).search.map(s => s.active),
+    Some(1),
+    msg="up from the first goes to the last",
+  )
+  assert_eq(
+    model.move_search(1).input_search("chore 2").search.map(s => s.active),
+    Some(0),
+    msg="typing starts again from the first",
+  )
+}
+
+///|
+test "selecting a search result shows the chore in its tab and panel" {
+  let soon = { ..test_chore(3), next_due: test_date("2026-09-24"), }
+  let model = {
+      ..test_model(),
+      chores: [..test_model().chores, soon],
+      tab: Later,
+      label_filter: Some(2),
+    }
+    .open_search()
+    .input_search("chore 3")
+  let (selected, id) = model.select_search(0)
+  assert_eq(id, Some(3))
+  assert_true(selected.search is None)
+  assert_true(selected.tab == Soon)
+  assert_eq(
+    selected.label_filter,
+    None,
+    msg="a filter that hides the chore is cleared",
+  )
+  assert_eq(selected.selected_id(), Some(3))
+}
+
+///|
+test "a search result keeps a filter that shows it" {
+  let model = { ..test_model(), label_filter: Some(1), }
+    .open_search()
+    .input_search("chore 2")
+  let (selected, _) = model.select_search(0)
+  assert_eq(selected.label_filter, Some(1))
+  assert_true(selected.tab == Later)
+}
+
+///|
+test "the search opens only after loading" {
+  assert_true(Model::new().open_search().search is None)
+  let (model, id) = test_model().open_search().select_search(0)
+  assert_eq(id, None, msg="nothing is listed before typing")
+  assert_true(model.search is Some(_))
+}

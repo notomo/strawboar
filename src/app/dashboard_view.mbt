@@ -113,9 +113,15 @@ fn row_state(model : Model, chore_id : Int32) -> RowState {
 }
 
 ///|
-fn card(state : RowState, content : Array[Html]) -> Html {
+fn chore_row_id(id : Int32) -> String {
+  "chore-row-\{id}"
+}
+
+///|
+fn card(state : RowState, id? : String, content : Array[Html]) -> Html {
   if state is OpenInPanel {
     li(
+      id?,
       attrs=@html.Attrs::build().aria_current("true"),
       style=[
         card_style(),
@@ -124,7 +130,7 @@ fn card(state : RowState, content : Array[Html]) -> Html {
       content,
     )
   } else {
-    li(style=[card_style()], content)
+    li(id?, style=[card_style()], content)
   }
 }
 
@@ -183,7 +189,7 @@ fn chore_row(
   completing : Bool,
   store : Store,
 ) -> Html {
-  card(state, [
+  card(state, id=chore_row_id(chore.id), [
     edit_area(chore.id, state, store, [
       title_text(chore.title, labels),
       div(
@@ -235,7 +241,7 @@ fn later_row(
   completing : Bool,
   store : Store,
 ) -> Html {
-  card(state, [
+  card(state, id=chore_row_id(chore.id), [
     edit_area(chore.id, state, store, [
       date_line(chore.title, labels, chore.next_due),
     ]),

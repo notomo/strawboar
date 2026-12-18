@@ -52,6 +52,7 @@ fn view(model : Model, store : Store) -> Html {
       backdrop_view(model.panel_open, store),
       panel_view(model.panel, model.labels, store),
       confirm_view(model, store),
+      search_view(model, store),
       undo_view(model.undo, store),
     ],
   )
@@ -445,5 +446,46 @@ fn import_changes_view(preview : @core.ImportPreview) -> Html {
         ),
       ])
     }),
+  )
+}
+
+///|
+fn search_view(model : Model, store : Store) -> Html {
+  let today = model.today
+  @ui.search_dialog(
+    id=SEARCH_ID,
+    label="Search chores",
+    placeholder="Search chores",
+    query=model.search.map(search => search.query).unwrap_or(""),
+    options=model
+      .search_results()
+      .map(chore => {
+        (
+          "chore-\{chore.id}",
+          div(
+            style=[
+              "flex:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:0.75rem",
+            ],
+            [
+              title_text(chore.title, chore.labels_in(model.labels)),
+              span(style=["flex-shrink:0;font-size:0.8125rem", muted], [
+                @html.text(
+                  match today.map(today => chore.urgency(today)) {
+                    Some(Soon) => "Soon · "
+                    _ => "Later · "
+                  },
+                ),
+                span(style=[number_style], short_date(chore.next_due)),
+              ]),
+            ],
+          ),
+        )
+      }),
+    active=model.search.map(search => search.active).unwrap_or(0),
+    empty="No chores found.",
+    on_input=store.input(Model::input_search),
+    on_move=delta => store.update(model => model.move_search(delta)),
+    on_select=index => store.select_search(index),
+    on_close=() => store.update(Model::close_search),
   )
 }

@@ -194,3 +194,27 @@ pub extern "js" fn Event::prevent_default(self : Event) -> Unit =
 ///|
 pub extern "js" fn request_animation_frame(f : () -> Unit) -> Unit =
   #| (f) => requestAnimationFrame(() => f())
+
+///|
+pub extern "js" fn Event::is_composing(self : Event) -> Bool =
+  #| (event) => event.isComposing || event.keyCode === 229
+
+///|
+pub extern "js" fn Event::has_modifier(self : Event) -> Bool =
+  #| (event) => event.ctrlKey || event.metaKey || event.altKey
+
+///|
+pub extern "js" fn Node::is_editable(self : Node) -> Bool =
+  #| (node) => node.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(node.tagName)
+
+///|
+pub extern "js" fn Node::scroll_into_view(self : Node, block : String) -> Unit =
+  #| (node, block) => node.scrollIntoView({ block })
+
+///|
+pub extern "js" fn has_modal_dialog() -> Bool =
+  #| () => document.querySelector("dialog:modal") != null
+
+///|
+pub extern "js" fn on_document_keydown(handler : (Event) -> Unit) -> Unit =
+  #| (handler) => document.addEventListener("keydown", (event) => handler(event))

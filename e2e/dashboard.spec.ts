@@ -379,6 +379,63 @@ test("keeps the tabs at the top while scrolling", async ({ page, request }, test
   });
 });
 
+test("searches a chore with the slash key and opens it", async ({ page, request }, testInfo) => {
+  const kettle = uniqueTitle(testInfo, "Descale kettle");
+  const coffee = uniqueTitle(testInfo, "Descale coffee maker");
+  const chores = [
+    ...Array.from({ length: 20 }, (_, i) => ({ title: uniqueTitle(testInfo, `Chore ${i}`), next_due: isoDate(10) })),
+    { title: kettle, next_due: isoDate(20) },
+    { title: coffee, next_due: isoDate(0) },
+  ];
+  for (const { title, next_due } of chores) {
+    const response = await request.post("/api/chores", { data: { title, interval_days: 30, next_due, labels: [] } });
+    expect(response.ok()).toBeTruthy();
+  }
+  const strawboar = await openPage({ page });
+  await expect(strawboar.getSoonRows()).toHaveCount(1);
+
+  await strawboar.openSearch();
+  await strawboar.getSearchInput().fill("DESCALE");
+  await expect(strawboar.getSearchOptions(), "a part of the title in any case, Soon first").toHaveCount(2);
+  await expect(strawboar.getSelectedSearchOption()).toContainText(coffee);
+  await strawboar.getSearchInput().press("ArrowDown");
+  await expect(strawboar.getSelectedSearchOption()).toContainText(kettle);
+  await strawboar.getSearchInput().press("Enter");
+
+  await expect(strawboar.getSearchDialog()).toBeHidden();
+  await expect(strawboar.getLaterTab()).toHaveAttribute("aria-selected", "true");
+  await expect(strawboar.getTitleInput()).toHaveValue(kettle);
+  await expect(strawboar.getCurrentRow()).toContainText(kettle);
+  await expect(strawboar.getCurrentRow(), "the last of a long list is scrolled to").toBeInViewport();
+
+  await test.step("typing a slash in a field is not taken as the shortcut", async () => {
+    await strawboar.getTitleInput().press("/");
+    await expect(strawboar.getTitleInput(), "WebKit puts the caret at the start on focus").toHaveValue(/\//);
+    await expect(strawboar.getSearchDialog()).toBeHidden();
+    await strawboar.close();
+  });
+
+  await test.step("Escape closes the search, and nothing found is told", async () => {
+    await strawboar.openSearch();
+    await strawboar.getSearchInput().fill("garage");
+    await expect(strawboar.getSearchDialog()).toContainText("No chores found.");
+    await strawboar.getSearchInput().press("Enter");
+    await expect(strawboar.getSearchDialog()).toBeVisible();
+    await strawboar.getSearchInput().press("Escape");
+    await expect(strawboar.getSearchDialog()).toBeHidden();
+    await expect(strawboar.getEditor()).toBeHidden();
+  });
+
+  await test.step("a click on a result opens it too, and the search starts empty again", async () => {
+    await strawboar.openSearch();
+    await expect(strawboar.getSearchInput()).toHaveValue("");
+    await strawboar.getSearchInput().fill("coffee");
+    await strawboar.getSearchOptions().first().click();
+    await expect(strawboar.getSoonTab()).toHaveAttribute("aria-selected", "true");
+    await expect(strawboar.getTitleInput()).toHaveValue(coffee);
+  });
+});
+
 test("serves the web app manifest", async ({ request }) => {
   const response = await request.get("/manifest.webmanifest");
   expect(response.ok()).toBeTruthy();

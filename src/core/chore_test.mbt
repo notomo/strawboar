@@ -168,6 +168,26 @@ test "dashboard groups and sorts chores" {
 }
 
 ///|
+test "search finds chores by a part of the title in the order of the dashboard" {
+  let chores = [
+    chore(id=1, title="Water plants", interval_days=30, next_due="2026-10-10"),
+    chore(id=2, title="Clean bath", interval_days=7, next_due="2026-09-24"),
+    chore(
+      id=3,
+      title="Wash the BATH mat",
+      interval_days=7,
+      next_due="2026-09-22",
+    ),
+  ]
+  let dashboard = @core.Dashboard::new(chores, date("2026-09-24"))
+  let ids = (query : String) => dashboard.search(query).map(c => c.id)
+  assert_eq(ids("bath"), [3, 2], msg="soon first, ignoring the case")
+  assert_eq(ids(" a"), [3, 2, 1], msg="surrounding spaces are ignored")
+  assert_eq(ids("  "), [], msg="nothing is listed before typing")
+  assert_eq(ids("garage"), [])
+}
+
+///|
 test "chore json round trip" {
   let c = chore(last_done="2026-09-14", description="1. Fill\n2. Wash")
   let json = c.to_json()

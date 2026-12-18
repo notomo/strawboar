@@ -93,10 +93,11 @@ pub fn[C : IsChildren] ul(
 ///|
 pub fn[C : IsChildren] li(
   style~ : Array[String] = [],
+  id? : String,
   attrs? : Attrs,
   children : C,
 ) -> Html {
-  make("li", common(attrs, None, None, style), children.to_children())
+  make("li", common(attrs, id, None, style), children.to_children())
 }
 
 ///|
@@ -203,8 +204,9 @@ pub fn input(
   inputmode? : String,
   placeholder? : String,
   on_input? : (String) -> Unit,
+  attrs? : Attrs,
 ) -> Html {
-  let attrs = common(None, id, class, []).attr(
+  let attrs = common(attrs, id, class, []).attr(
     "type",
     match input_type {
       Text => "text"

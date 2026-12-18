@@ -82,6 +82,13 @@ struct Undo {
 
 ///|
 #derive(Eq)
+struct Search {
+  query : String
+  active : Int32
+}
+
+///|
+#derive(Eq)
 struct Model {
   load : Load
   today : @schedule.Date?
@@ -95,6 +102,7 @@ struct Model {
   undo : Undo?
   completing : Array[Int32]
   confirm : Confirm?
+  search : Search?
   notice : String
 }
 
@@ -259,5 +267,14 @@ fn Model::selected_id(self : Model) -> Int32? {
   match (self.panel_open, self.editor()) {
     (true, Some({ id, .. })) => id
     _ => None
+  }
+}
+
+///|
+fn Model::search_results(self : Model) -> Array[@core.Chore] {
+  match (self.search, self.today) {
+    (Some(search), Some(today)) =>
+      @core.Dashboard::new(self.chores, today).search(search.query)
+    _ => []
   }
 }

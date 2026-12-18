@@ -17,7 +17,15 @@ fn Store::model(self : Store) -> Model {
 fn Store::update(self : Store, f : (Model) -> Model) -> Unit {
   self.app.update(f)
   self.app.after_render(() => {
-    @ui.sync_dialog(EDITOR_ID, open=self.model().panel_open, modal=false)
+    let model = self.model()
+    @ui.sync_dialog(SEARCH_ID, open=model.search is Some(_), modal=true)
+    @ui.sync_dialog(EDITOR_ID, open=model.panel_open, modal=false)
+    if model.search is Some(search) {
+      @ui.scroll_into_view(
+        @ui.search_option_id(SEARCH_ID, search.active),
+        block="nearest",
+      )
+    }
   })
 }
 
@@ -168,4 +176,15 @@ fn Store::import_definitions(self : Store, text : String) -> Unit {
 fn Store::ask_confirm(self : Store, confirm : Confirm) -> Unit {
   self.update(model => { ..model, confirm: Some(confirm), })
   self.app.after_render(() => @ui.show_dialog(CONFIRM_ID, modal=true))
+}
+
+///|
+fn Store::select_search(self : Store, index : Int32) -> Unit {
+  let (next, id) = self.model().select_search(index)
+  self.update(_ => next)
+  if id is Some(id) {
+    self.app.after_render(() => {
+      @ui.scroll_into_view(chore_row_id(id), block="center")
+    })
+  }
 }

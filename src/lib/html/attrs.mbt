@@ -115,6 +115,26 @@ pub fn Attrs::aria_haspopup(self : Attrs, value : String) -> Attrs {
 }
 
 ///|
+pub fn Attrs::aria_expanded(self : Attrs, value : String) -> Attrs {
+  self.attr("aria-expanded", value)
+}
+
+///|
+pub fn Attrs::aria_autocomplete(self : Attrs, value : String) -> Attrs {
+  self.attr("aria-autocomplete", value)
+}
+
+///|
+pub fn Attrs::aria_activedescendant(self : Attrs, value : String) -> Attrs {
+  self.attr("aria-activedescendant", value)
+}
+
+///|
+pub fn Attrs::autocomplete(self : Attrs, value : String) -> Attrs {
+  self.attr("autocomplete", value)
+}
+
+///|
 pub fn Attrs::aria_live(self : Attrs, value : String) -> Attrs {
   self.attr("aria-live", value)
 }

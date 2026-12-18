@@ -202,3 +202,14 @@ pub extend Chore with ToJson::{to_json}
 
 ///|
 pub extend Chore with @json.FromJson::{from_json}
+
+///|
+pub fn Dashboard::search(self : Dashboard, query : String) -> Array[Chore] {
+  let query = query.trim().to_lower()
+  if query.is_empty() {
+    return []
+  }
+  [..self.soon, ..self.later].filter(chore => {
+    chore.title.to_lower().contains(query)
+  })
+}

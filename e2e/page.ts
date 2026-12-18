@@ -15,11 +15,12 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
   });
   await page.goto("/");
 
-  const editor = page.getByRole("dialog");
+  const editor = page.locator("#chore-editor");
   const labelFilter = page.locator("#label-filter");
   const recent = page.locator("#recent");
   const undoToast = page.locator("#undo-toast");
   const confirmDialog = page.getByRole("alertdialog");
+  const searchDialog = page.getByRole("dialog", { name: "Search chores" });
 
   const strawboarPage = {
     reload: async () => {
@@ -78,6 +79,17 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
     getConfirmDialog: () => confirmDialog,
     getConfirmButton: (name: string) => confirmDialog.getByRole("button", { name, exact: true }),
     getConfirmCancelButton: () => confirmDialog.getByRole("button", { name: "Cancel" }),
+
+    getSearchDialog: () => searchDialog,
+    getSearchInput: () => searchDialog.getByRole("combobox"),
+    getSearchOptions: () => searchDialog.getByRole("option"),
+    getSelectedSearchOption: () => searchDialog.getByRole("option", { selected: true }),
+
+    openSearch: async () => {
+      await page.keyboard.press("/");
+      await expect(searchDialog).toBeVisible();
+      await expect(strawboarPage.getSearchInput()).toBeFocused();
+    },
 
     getMenuButton: () => page.getByRole("button", { name: "Menu" }),
     getMenu: () => page.getByRole("menu"),
