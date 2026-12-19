@@ -8,11 +8,11 @@ workflows:
     '.github/workflows/ci.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
-        - 'hustcer/setup-moonbit@v1.26'
+        - 'hustcer/setup-moonbit@v1.27'
     '.github/workflows/deploy.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
-        - 'hustcer/setup-moonbit@v1.26'
+        - 'hustcer/setup-moonbit@v1.27'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -29,9 +29,9 @@ dependencies:
         commit: 'sha1-25dd0e34f4fe68f24cc83900b1fe3fe149efef98'
         owner_id: 27347476
         repo_id: 371068214
-    'hustcer/setup-moonbit@v1.26':
-        ref: 'v1.26'
-        commit: 'sha1-618b32d610fecdbe9069cefcc01b7bcdb03ede29'
+    'hustcer/setup-moonbit@v1.27':
+        ref: 'v1.27'
+        commit: 'sha1-31d563abde3bedd3ea78c9c53d4c02fa76e71178'
         owner_id: 1161607
         repo_id: 712962984
         uses:
