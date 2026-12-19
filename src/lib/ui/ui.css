@@ -147,6 +147,14 @@ textarea.ui-input { height:auto; min-height:4rem; padding:0.5rem 0.625rem; field
  border-radius:calc(var(--ui-radius) + 0.25rem); box-shadow:0 0 0 1px color-mix(in oklab,var(--ui-foreground) 10%,transparent),0 16px 48px rgb(0 0 0 / 0.6);
 }
 .ui-search[open] { display:flex; }
+.ui-search-icon {
+ box-sizing:border-box; position:relative; width:0.875rem; height:0.875rem; margin:0 0.1875rem 0.1875rem 0;
+ border:2px solid currentColor; border-radius:50%;
+}
+.ui-search-icon::after {
+ content:""; position:absolute; left:100%; top:100%; width:0.375rem; height:2px; border-radius:1px;
+ background:currentColor; transform:translate(-1px,-1px) rotate(45deg); transform-origin:0 50%;
+}
 .ui-search-input {
  box-sizing:border-box; width:100%; margin:0; padding:1rem 1.25rem; border:0; background:transparent; color:var(--ui-foreground);
  font:inherit; font-size:1.125rem; line-height:1.5rem; outline:none;

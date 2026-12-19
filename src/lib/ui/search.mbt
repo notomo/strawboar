@@ -4,6 +4,15 @@ pub fn search_option_id(id : String, index : Int32) -> String {
 }
 
 ///|
+pub fn search_icon() -> @html.Html {
+  @html.span(
+    class="ui-search-icon",
+    attrs=@html.Attrs::build().aria_hidden("true"),
+    "",
+  )
+}
+
+///|
 fn listbox_id(id : String) -> String {
   "\{id}-listbox"
 }

@@ -367,7 +367,7 @@ test("keeps the tabs at the top while scrolling", async ({ page, request }, test
 
   await strawboar.scrollToBottom();
   await expect(strawboar.getSoonRows().first()).not.toBeInViewport();
-  await expect(strawboar.getToday()).toBeInViewport();
+  await expect(strawboar.getSearchButton(), "the header stays at the top").toBeInViewport();
   await test.step("the other tabs can be reached however long Soon is", async () => {
     await strawboar.openLater();
   });
@@ -379,7 +379,7 @@ test("keeps the tabs at the top while scrolling", async ({ page, request }, test
   });
 });
 
-test("searches a chore with the slash key and opens it", async ({ page, request }, testInfo) => {
+test("searches a chore with the slash key or the button and opens it", async ({ page, request }, testInfo) => {
   const kettle = uniqueTitle(testInfo, "Descale kettle");
   const coffee = uniqueTitle(testInfo, "Descale coffee maker");
   const chores = [
@@ -426,8 +426,9 @@ test("searches a chore with the slash key and opens it", async ({ page, request 
     await expect(strawboar.getEditor()).toBeHidden();
   });
 
-  await test.step("a click on a result opens it too, and the search starts empty again", async () => {
-    await strawboar.openSearch();
+  await test.step("the search button opens it empty again without a keyboard, and a click on a result opens it too", async () => {
+    await strawboar.getSearchButton().click();
+    await expect(strawboar.getSearchInput()).toBeFocused();
     await expect(strawboar.getSearchInput()).toHaveValue("");
     await strawboar.getSearchInput().fill("coffee");
     await strawboar.getSearchOptions().first().click();
@@ -460,7 +461,7 @@ test("logs out through Cloudflare Access", async ({ page }) => {
   await strawboar.getMenuItem("Log out").click();
   await strawboar.getConfirmCancelButton().click();
   await expect(strawboar.getConfirmDialog()).toBeHidden();
-  await expect(strawboar.getToday()).toBeVisible();
+  await expect(strawboar.getSearchButton(), "loaded").toBeEnabled();
 
   await strawboar.getMenuButton().click();
   await strawboar.getMenuItem("Log out").click();
@@ -475,7 +476,7 @@ test("reloads the page when loading fails", async ({ page }) => {
 
   await strawboar.reloadPageAfterFailure();
 
-  await expect(strawboar.getToday()).toBeVisible();
+  await expect(strawboar.getSearchButton(), "loaded").toBeEnabled();
 });
 
 test("rejects changes from another site", async ({ playwright, baseURL }) => {
@@ -580,7 +581,7 @@ test("finishes a chore due once and brings it back", async ({ page }, testInfo) 
     await expect(strawboar.getUndoToast()).toContainText(`Done: ${title}`);
     await expect(strawboar.getSoonRow(title)).toHaveCount(0);
     await strawboar.reload();
-    await expect(strawboar.getToday()).not.toBeEmpty();
+    await expect(strawboar.getSearchButton(), "loaded").toBeEnabled();
     await expect(strawboar.getSoonRow(title)).toHaveCount(0);
     await strawboar.openLater();
     await expect(strawboar.getLaterRow(title)).toHaveCount(0);
@@ -645,7 +646,7 @@ test("edits and archives a chore", async ({ page }, testInfo) => {
   await expect(strawboar.getSoonRow(renamed)).toHaveCount(0);
 
   await strawboar.reload();
-  await expect(strawboar.getToday()).not.toBeEmpty();
+  await expect(strawboar.getSearchButton(), "loaded").toBeEnabled();
   await expect(strawboar.getText(renamed)).toHaveCount(0);
 });
 

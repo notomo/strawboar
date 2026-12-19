@@ -30,7 +30,6 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await page.getByRole("button", { name: "Reload page" }).click();
     },
 
-    getToday: () => page.locator("#today"),
     getText: (text: string) => page.getByText(text),
 
     getSoonTab: () => page.locator("#soon-tab"),
@@ -90,6 +89,8 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await expect(searchDialog).toBeVisible();
       await expect(strawboarPage.getSearchInput()).toBeFocused();
     },
+
+    getSearchButton: () => page.getByRole("button", { name: "Search" }),
 
     getMenuButton: () => page.getByRole("button", { name: "Menu" }),
     getMenu: () => page.getByRole("menu"),

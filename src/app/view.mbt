@@ -1,5 +1,5 @@
 ///|
-using @html {div, h1, h2, li, p, span, ul}
+using @html {div, h2, li, p, span, ul}
 
 ///|
 let muted = "color:var(--ui-muted-foreground)"
@@ -92,27 +92,24 @@ fn raised_backdrop_view(panel_open : Bool, store : Store) -> Html {
 
 ///|
 fn header_view(model : Model, store : Store) -> Html {
-  div(
-    style=[
-      "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem",
-    ],
-    [
-      h1(
-        id="today",
-        style=["margin:0;font-size:1.5rem;font-weight:600;white-space:nowrap"],
-        model.today.map(long_date).unwrap_or(""),
-      ),
-      div(style=["display:flex;gap:0.25rem;margin-left:auto"], [
-        @ui.button(
-          size=Lg,
-          disabled=model.today is None,
-          on_click=() => store.update(model => model.open_new()),
-          "+ Add",
-        ),
-        menu_view(store),
-      ]),
-    ],
-  )
+  div(style=["display:flex;justify-content:flex-end;gap:0.25rem"], [
+    @ui.button(
+      variant=Ghost,
+      size=IconLg,
+      disabled=model.today is None,
+      attrs=@html.Attrs::build().aria_label("Search").title("Search (/)"),
+      style=[wider_than_the_icon_to_be_easy_to_tap],
+      on_click=() => store.update(Model::open_search),
+      @ui.search_icon(),
+    ),
+    @ui.button(
+      size=Lg,
+      disabled=model.today is None,
+      on_click=() => store.update(model => model.open_new()),
+      "+ Add",
+    ),
+    menu_view(store),
+  ])
 }
 
 ///|

@@ -46,11 +46,6 @@ fn short_date(date : @schedule.Date) -> String {
 }
 
 ///|
-fn long_date(date : @schedule.Date) -> String {
-  "\{date} (\{date.weekday().label()})"
-}
-
-///|
 fn number_words(text : String) -> Array[(String, Bool)] {
   text
   .split(" ")

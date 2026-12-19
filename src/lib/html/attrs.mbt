@@ -70,6 +70,11 @@ pub fn Attrs::formnovalidate(self : Attrs, value : Bool) -> Attrs {
 }
 
 ///|
+pub fn Attrs::title(self : Attrs, value : String) -> Attrs {
+  self.attr("title", value)
+}
+
+///|
 pub fn Attrs::aria_label(self : Attrs, value : String) -> Attrs {
   self.attr("aria-label", value)
 }
