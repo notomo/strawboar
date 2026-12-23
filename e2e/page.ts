@@ -90,6 +90,22 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await expect(strawboarPage.getSearchInput()).toBeFocused();
     },
 
+    tapOutsideSearch: async ({ hasTouch }: { hasTouch: boolean }) => {
+      if (hasTouch) {
+        await page.touchscreen.tap(8, 8);
+      } else {
+        await page.mouse.click(8, 8);
+      }
+    },
+
+    dragFromSearchInputToOutside: async () => {
+      const box = (await strawboarPage.getSearchInput().boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(8, 8);
+      await page.mouse.up();
+    },
+
     getSearchButton: () => page.getByRole("button", { name: "Search" }),
 
     getMenuButton: () => page.getByRole("button", { name: "Menu" }),

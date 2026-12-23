@@ -155,6 +155,14 @@ pub fn Attrs::on_keydown(self : Attrs, handler : (@dom.Event) -> Unit) -> Attrs 
 }
 
 ///|
+pub fn Attrs::on_click_event(
+  self : Attrs,
+  handler : (@dom.Event) -> Unit,
+) -> Attrs {
+  self.on("click", handler)
+}
+
+///|
 pub fn Attrs::on_pointerdown(
   self : Attrs,
   handler : (@dom.Event) -> Unit,

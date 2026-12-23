@@ -426,6 +426,18 @@ test("searches a chore with the slash key or the button and opens it", async ({ 
     await expect(strawboar.getEditor()).toBeHidden();
   });
 
+  await test.step("a tap outside closes the search, but not a selection of the text dragged out of the field", async () => {
+    await strawboar.getSearchButton().click();
+    await strawboar.getSearchInput().fill("coffee");
+    await strawboar.dragFromSearchInputToOutside();
+    await expect(strawboar.getSearchDialog()).toBeVisible();
+    await strawboar.getSearchInput().click();
+    await expect(strawboar.getSearchDialog(), "a tap inside keeps it open").toBeVisible();
+    await strawboar.tapOutsideSearch({ hasTouch: !!testInfo.project.use.hasTouch });
+    await expect(strawboar.getSearchDialog()).toBeHidden();
+    await expect(strawboar.getEditor()).toBeHidden();
+  });
+
   await test.step("the search button opens it empty again without a keyboard, and a click on a result opens it too", async () => {
     await strawboar.getSearchButton().click();
     await expect(strawboar.getSearchInput()).toBeFocused();

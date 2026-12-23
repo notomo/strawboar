@@ -121,6 +121,7 @@ textarea.ui-input { height:auto; min-height:4rem; padding:0.5rem 0.625rem; field
  border-radius:calc(var(--ui-radius) + 0.25rem); box-shadow:0 0 0 1px color-mix(in oklab,var(--ui-foreground) 10%,transparent);
 }
 .ui-dialog::backdrop, .ui-search::backdrop { background:rgb(0 0 0 / 0.5); }
+.ui-search::backdrop { cursor:pointer; }
 .ui-sheet {
  --ui-closed-transform:translate3d(2.5rem,0,0);
  inset:0 0 0 auto; width:min(85vw,24rem); height:100dvh; max-height:100dvh; margin:0;
