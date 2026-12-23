@@ -433,7 +433,7 @@ test("searches a chore with the slash key or the button and opens it", async ({ 
     await expect(strawboar.getSearchDialog()).toBeVisible();
     await strawboar.getSearchInput().click();
     await expect(strawboar.getSearchDialog(), "a tap inside keeps it open").toBeVisible();
-    await strawboar.tapOutsideSearch({ hasTouch: !!testInfo.project.use.hasTouch });
+    await strawboar.tapOutsideModal({ hasTouch: !!testInfo.project.use.hasTouch });
     await expect(strawboar.getSearchDialog()).toBeHidden();
     await expect(strawboar.getEditor()).toBeHidden();
   });
@@ -649,7 +649,7 @@ test("edits and archives a chore", async ({ page }, testInfo) => {
   await strawboar.openChore(renamed);
   await strawboar.cancelArchive();
   await expect(strawboar.getEditor()).toBeVisible();
-  await strawboar.dismissArchive();
+  await strawboar.dismissArchive({ hasTouch: !!testInfo.project.use.hasTouch });
   await expect(strawboar.getEditor()).toBeVisible();
   await expect(strawboar.getSoonRow(renamed)).toBeVisible();
 

@@ -188,6 +188,17 @@ pub extern "js" fn Event::target(self : Event) -> Node =
   #| (event) => event.target
 
 ///|
+pub extern "js" fn Event::is_on_backdrop_of(
+  self : Event,
+  dialog : Node,
+) -> Bool =
+  #| (event, dialog) => {
+  #|   if (event.target !== dialog) return false;
+  #|   const { left, right, top, bottom } = dialog.getBoundingClientRect();
+  #|   return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+  #| }
+
+///|
 pub extern "js" fn Event::prevent_default(self : Event) -> Unit =
   #| (event) => event.preventDefault()
 

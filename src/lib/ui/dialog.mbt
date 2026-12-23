@@ -32,9 +32,34 @@ pub fn sheet(
 }
 
 ///|
+fn remember_press_on_backdrop(id : String, event : @dom.Event) -> Unit {
+  if dialog_by_id(id) is Some(dialog) {
+    dialog.set_attribute(
+      "data-pressed-on-backdrop",
+      event.is_on_backdrop_of(dialog).to_string(),
+    )
+  }
+}
+
+///|
+fn close_on_backdrop_click(id : String, event : @dom.Event) -> Unit {
+  if dialog_by_id(id) is Some(dialog) &&
+    event.is_on_backdrop_of(dialog) &&
+    dialog.attribute("data-pressed-on-backdrop") == Some("true") {
+    dialog.close_dialog()
+  }
+}
+
+///|
+fn closed_by_backdrop(id : String, attrs : @html.Attrs) -> @html.Attrs {
+  attrs
+  .on_pointerdown(event => remember_press_on_backdrop(id, event))
+  .on_click_event(event => close_on_backdrop_click(id, event))
+}
+
+///|
 pub fn[C : @html.IsChildren] alert_dialog(
   id~ : String,
-  closedby~ : String = "closerequest",
   attrs? : @html.Attrs,
   style~ : Array[String] = [],
   children : C,
@@ -42,8 +67,8 @@ pub fn[C : @html.IsChildren] alert_dialog(
   @html.dialog(
     class="ui-dialog",
     id~,
-    closedby~,
-    attrs=attrs_or_new(attrs).role("alertdialog"),
+    closedby="closerequest",
+    attrs=closed_by_backdrop(id, attrs_or_new(attrs).role("alertdialog")),
     style~,
     children,
   )

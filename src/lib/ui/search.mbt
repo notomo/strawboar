@@ -46,25 +46,6 @@ fn search_keydown(
 }
 
 ///|
-fn remember_press_on_backdrop(id : String, event : @dom.Event) -> Unit {
-  if dialog_by_id(id) is Some(dialog) {
-    dialog.set_attribute(
-      "data-pressed-on-backdrop",
-      event.target().same(dialog).to_string(),
-    )
-  }
-}
-
-///|
-fn close_on_backdrop_click(id : String, event : @dom.Event) -> Unit {
-  if dialog_by_id(id) is Some(dialog) &&
-    event.target().same(dialog) &&
-    dialog.attribute("data-pressed-on-backdrop") == Some("true") {
-    dialog.close_dialog()
-  }
-}
-
-///|
 pub fn search_dialog(
   id~ : String,
   label~ : String,
@@ -95,10 +76,7 @@ pub fn search_dialog(
     id~,
     closedby="closerequest",
     on_close~,
-    attrs=@html.Attrs::build()
-      .aria_label(label)
-      .on_pointerdown(event => remember_press_on_backdrop(id, event))
-      .on_click_event(event => close_on_backdrop_click(id, event)),
+    attrs=closed_by_backdrop(id, @html.Attrs::build().aria_label(label)),
     [
       @html.input(
         class="ui-search-input",

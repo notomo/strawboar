@@ -90,7 +90,7 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await expect(strawboarPage.getSearchInput()).toBeFocused();
     },
 
-    tapOutsideSearch: async ({ hasTouch }: { hasTouch: boolean }) => {
+    tapOutsideModal: async ({ hasTouch }: { hasTouch: boolean }) => {
       if (hasTouch) {
         await page.touchscreen.tap(8, 8);
       } else {
@@ -278,10 +278,13 @@ export async function openPage({ page, failFirstLoad = false }: { page: Page; fa
       await expect(confirmDialog).toBeHidden();
     },
 
-    dismissArchive: async () => {
+    dismissArchive: async ({ hasTouch }: { hasTouch: boolean }) => {
       await strawboarPage.openChoreMenuItem("Archive");
       await expect(confirmDialog).toBeVisible();
-      await page.mouse.click(8, 8);
+      const box = (await confirmDialog.boundingBox())!;
+      await page.mouse.click(box.x + 6, box.y + box.height / 2);
+      await expect(confirmDialog, "a tap on its padding keeps it open").toBeVisible();
+      await strawboarPage.tapOutsideModal({ hasTouch });
       await expect(confirmDialog).toBeHidden();
     },
 

@@ -387,7 +387,6 @@ fn confirm_view(model : Model, store : Store) -> Html {
   }
   @ui.alert_dialog(
     id=CONFIRM_ID,
-    closedby="any",
     attrs=@html.Attrs::build()
       .aria_labelledby("confirm-title")
       .aria_describedby("confirm-description"),
