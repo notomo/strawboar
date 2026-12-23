@@ -279,7 +279,7 @@ async fn undo_completion(
         "latest_id": Number(latest_id, ..),
         "taken_title": taken_title,
         ..
-      }
+      },
     ) else {
     raise NotFound
   }

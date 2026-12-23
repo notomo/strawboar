@@ -1,4 +1,5 @@
 ///|
+#export_name("fetch")
 pub fn fetch(
   request : @web.Request,
   env : @cloudflare.Env,
@@ -7,6 +8,7 @@ pub fn fetch(
 }
 
 ///|
+#export_name("scheduled")
 pub fn scheduled(env : @cloudflare.Env) -> @js_async.Promise[Unit] {
   @js_async.Promise::from_async(() => {
     let before = @core.completion_retention_start(today())

@@ -28,8 +28,8 @@ jobs:
       - name: Set up the MoonBit toolchain used locally (moonc in `moon version --all`)
         uses: hustcer/setup-moonbit@v1.27
         with:
-          version: 0.10.20+65efd5b93
-          core-version: 0.10.20+65efd5b93
+          version: 1.0.0-rc2+ca74ebe6d
+          core-version: 1.0.0-rc2+ca74ebe6d
       - run: moon update
 
       - run: node --run check

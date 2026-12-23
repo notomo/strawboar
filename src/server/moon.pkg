@@ -12,5 +12,6 @@ supported_targets = "js"
 
 options(
   "allow-experimental-packages": [ "moonbitlang/core/async/js_async" ],
-  link: { "js": { "format": "esm", "exports": [ "fetch", "scheduled" ] } },
 )
+
+pkgtype(kind: "foreign_library")

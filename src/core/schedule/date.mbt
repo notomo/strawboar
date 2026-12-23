@@ -8,7 +8,7 @@ pub struct Date {
 pub extend Date with Eq::{equal, not_equal}
 
 ///|
-pub extend Date with Compare::{compare, op_lt, op_le, op_ge, op_gt}
+pub extend Date with Compare::{compare, lt, le, ge, gt}
 
 ///|
 pub(all) suberror DateError {
