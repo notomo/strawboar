@@ -36,5 +36,6 @@ export default defineConfig({
     url: `${baseURL(port)}/api/chores`,
     reuseExistingServer: false,
     timeout: 180_000,
+    gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
   })),
 });
